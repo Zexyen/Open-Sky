@@ -1,0 +1,15 @@
+{
+  "name": "Armored Core: Nexus: sortie",
+  "overlay": {
+    "of": "../..",
+    "image": "../../extracted/OLSORTIE.BIN",
+    "address": "0x1d47500",
+    "size": "0x129d00",
+    "code": [
+      [
+        "0x1d47580",
+        "0x1d9e900"
+      ]
+    ]
+  }
+}

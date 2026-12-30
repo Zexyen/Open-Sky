@@ -1,0 +1,84 @@
+address,name,source
+0x00104CA0,_CreateRpcThread,diagnostic string
+0x00104D40,CallRpcSyncWait,diagnostic string
+0x0010F770,fssdivagInit,diagnostic string
+0x0010F7E0,fssdivagQuit,diagnostic string
+0x00118ED8,StringAppend,signature library (SLUS_210.50)
+0x001192E0,StringCopy,signature library (SLUS_210.50)
+0x001193F8,StringLength,signature library (SLUS_210.50)
+0x0011E3E8,RFU080,kernel service 0x80
+0x0011EBE8,sceGsPutDrawEnv,diagnostic string
+0x0011F060,sceGsSyncPath,diagnostic string
+0x0011F6A0,sceGsExecLoadImage,diagnostic string
+0x0011F820,sceGsExecStoreImage,diagnostic string
+0x001205F0,ExecPS2,kernel service 0x07
+0x00120650,SetVTLBRefillHandler,kernel service 0x0D
+0x00120660,SetVCommonHandler,kernel service 0x0E
+0x00120680,AddIntcHandler,kernel service 0x10
+0x00120690,AddIntcHandler,kernel service 0x10
+0x001206A0,RemoveIntcHandler,kernel service 0x11
+0x001206B0,AddDmacHandler,kernel service 0x12
+0x001206C0,AddDmacHandler,kernel service 0x12
+0x001206D0,RemoveDmacHandler,kernel service 0x13
+0x001206E0,_EnableIntc,kernel service 0x14
+0x001206F0,_DisableIntc,kernel service 0x15
+0x00120700,_EnableDmac,kernel service 0x16
+0x00120710,_DisableDmac,kernel service 0x17
+0x001207A0,CreateThread,kernel service 0x20
+0x001207B0,DeleteThread,kernel service 0x21
+0x001207C0,StartThread,kernel service 0x22
+0x001207E0,ExitDeleteThread,kernel service 0x24
+0x001207F0,TerminateThread,kernel service 0x25
+0x00120830,ChangeThreadPriority,kernel service 0x29
+0x00120850,RotateThreadReadyQueue,kernel service 0x2B
+0x00120890,GetThreadId,kernel service 0x2F
+0x001208A0,ReferThreadStatus,kernel service 0x30
+0x001208C0,SleepThread,kernel service 0x32
+0x001208D0,WakeupThread,kernel service 0x33
+0x00120910,SuspendThread,kernel service 0x37
+0x00120930,ResumeThread,kernel service 0x39
+0x00120980,EndOfHeap,kernel service 0x3E
+0x001209A0,CreateSema,kernel service 0x40
+0x001209B0,DeleteSema,kernel service 0x41
+0x001209C0,SignalSema,kernel service 0x42
+0x001209E0,WaitSema,kernel service 0x44
+0x001209F0,PollSema,kernel service 0x45
+0x00120A40,SetOsdConfigParam,kernel service 0x4A
+0x00120A50,GetOsdConfigParam,kernel service 0x4B
+0x00120B00,Deci2Call_alt,kernel service 0x56
+0x00120B50,GetMemorySize_or_rfu,kernel service 0x5B
+0x00120C20,FlushCache,kernel service 0x64
+0x00120C70,RFU107,kernel service 0x6B
+0x00120CB0,RFU111,kernel service 0x6F
+0x00120CC0,GsGetIMR,kernel service 0x70
+0x00120CE0,GsPutIMR,kernel service 0x71
+0x00120D10,SetVSyncFlag,kernel service 0x73
+0x00120D20,SetSyscall,kernel service 0x74
+0x00120D40,SifDmaStat,kernel service 0x76
+0x00120D60,SifSetDma,kernel service 0x77
+0x00120D70,iSifSetDma,kernel service -0x77
+0x00120D80,SifSetDChain,kernel service 0x78
+0x00120D90,iSifSetDChain,kernel service -0x78
+0x00120DA0,SifSetReg,kernel service 0x79
+0x00120DB0,SifGetReg,kernel service 0x7A
+0x00120DD0,Deci2Call,kernel service 0x7C
+0x00120E00,RFU127,kernel service 0x7F
+0x00120E10,RFU082,kernel service 0x82
+0x00123928,sceSifBindRpc,SIF RPC call sites - passed 35 SDK server IDs (0x80000001, 0x80000003, 0x80000006...)
+0x00123AF8,sceSifCallRpc,SIF RPC call sites - called with eight arguments by 126 functions (next most: 35)
+0x00128F40,MachineType_or_rfu,kernel service 0x5A
+0x00128F88,GetMemorySize_or_rfu,kernel service 0x5B
+0x00128F98,SetSyscall,kernel service 0x74
+0x00129090,Deci2Call_alt,kernel service 0x56
+0x00129728,EnableIntr,signature library (SLUS_210.50)
+0x00129788,MachineType_or_rfu,kernel service 0x5A
+0x00129810,RFU083,kernel service 0x83
+0x00129958,SetSyscall,kernel service 0x74
+0x001299A8,SetSyscall,kernel service 0x74
+0x001299B8,MachineType_or_rfu,kernel service 0x5A
+0x00129A00,GetMemorySize_or_rfu,kernel service 0x5B
+0x00129B28,MachineType_or_rfu,kernel service 0x5A
+0x00129B68,SetSyscall,kernel service 0x74
+0x00129DC8,SetSyscall,kernel service 0x74
+0x00129DD8,MachineType_or_rfu,kernel service 0x5A
+0x00129E20,GetMemorySize_or_rfu,kernel service 0x5B

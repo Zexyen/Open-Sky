@@ -1,0 +1,19 @@
+{
+  "name": "Armored Core: Last Raven: menu",
+  "overlay": {
+    "of": "../..",
+    "image": "../../extracted/OLMENU.BIN",
+    "address": "0x1c36380",
+    "size": "0x11d680",
+    "code": [
+      [
+        "0x1c36400",
+        "0x1d2ef00"
+      ],
+      [
+        "0x1d45180",
+        "0x1d52cdc"
+      ]
+    ]
+  }
+}
