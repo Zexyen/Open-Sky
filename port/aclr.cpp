@@ -8,11 +8,7 @@ static void Overrides() {
     // the host already provides these kernel services, and the patches would replace them
     Skip(0x0011C330u, "_InitAlarm kernel patch");
     Skip(0x0011B4A8u, "kernel 0x80075000 patch");
-    RegisterSilentSound();
-    // movies wait for their sound stream, so without sound they never end
-    SkipOk(0x0014D900u, "fsmpg_MovieStart");
-    // sound setup fails without the driver, which leaves this one's timer callback empty and it calls address 0
-    SkipOk(0x00139820u, "sound effect update");
+    RunSoundModules();
 }
 
 const Game kLastRaven = {"Armored Core: Last Raven", "SLUS_213.38",

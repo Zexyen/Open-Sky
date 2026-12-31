@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
-"""Plays each game from boot into an AC test and back, and checks its overlays were swapped on the way.
+"""Plays each game from boot into an AC test and back, and checks its overlays were swapped and there was sound.
 
     python3 scripts/boot_test.py [acnx acnb aclr]
 
-The button presses are games/<game>/port/runs/ac_test.args. Pictures and logs go to build/boot_test/<game>.
+The button presses are games/<game>/port/runs/ac_test.args. Pictures, sound and logs go to build/boot_test/<game>.
 """
 
+import array
 import re
 import subprocess
 import sys
 import tempfile
+import wave
 
 from build_open_sky import BUILD, GAMES, ROOT, disc
 
@@ -32,6 +34,13 @@ def problems(log: str, function: str) -> list[str]:
     return found
 
 
+def loudest(path) -> int:
+    """The loudest sample of a recording, out of 32767."""
+    with wave.open(str(path)) as sound:
+        samples = array.array("h", sound.readframes(sound.getnframes()))
+    return max(max(samples, default=0), -min(samples, default=0))
+
+
 def start(game: str, card: str):
     out = BUILD / "boot_test" / game
     out.mkdir(parents=True, exist_ok=True)
@@ -41,6 +50,7 @@ def start(game: str, card: str):
     return log, subprocess.Popen(
         [str(BUILD / "open-sky"), "--disc", str(disc(game)), "--virtual-time", "--gpu", "--memcard", f"{card}/{game}",
          "--watch", LOAD_OVERLAY[game], "--frames", str(out), "--frames-from", "4400", "--timeout", "240",
+         "--audio-wav", str(out / "sound.wav"),
          "--discover", str(ROOT / "games" / game / "build" / "discovered.txt"), *presses],
         stdout=log, stderr=subprocess.STDOUT)
 
@@ -53,6 +63,8 @@ def main() -> int:
             process.wait()
             log.seek(0)
             wrong = problems(log.read(), LOAD_OVERLAY[game])
+            if loudest(BUILD / "boot_test" / game / "sound.wav") < 1000:
+                wrong.append("no sound")
             print(f"{game}: {'; '.join(wrong) or 'ok'}")
             failed += bool(wrong)
     return failed

@@ -35,8 +35,26 @@ The three use the same RPC servers: `0x101A` for sound (`FSSDIVAG.IRX`) and
 drivers. Last Raven's are a newer version, where a request answers non-zero when
 it worked.
 
-The drivers don't run in the engine's IOP interpreter yet. They need more of
-`cdvdman` and `sifcmd` than it has, and the `fssd` library from `IRX.BIN`.
+The drivers run as they are in the engine's IOP interpreter (`RunSoundModules`
+in `port/common.cpp`), together with Sony's sequencer and synth modules. They
+call back into the EE, which the engine couldn't do before. Some have no name, so
+they're picked by size: `unnamed-6207` is `fssd`, `unnamed-18895` the ADS plugin,
+`unnamed-21647` the synth plugin and `unnamed-14607` the EVAG one.
+
+- Nexus and Nine Breaker don't ask for music on their title screens, so those are
+  silent apart from the menu sounds.
+- Last Raven plays its streamed music in mono. The tracks are stereo, but the game
+  asks for both channels at pan `0x100`, which is the centre (`0x0013F5D0`, called
+  from `0x002372F0`). That hasn't been compared with a console.
+- The title music in Last Raven is at LBA 269321, in `BMSS.DAT`: an `SShd` header,
+  then 48 kHz stereo ADPCM with 0x400 bytes a channel.
+
+## Movies
+
+The players read their `.PSS` files with `sceCdStRead` (N-command 9), not
+`sceCdRead`. The audio is 48 kHz PCM on core 1, started partway into its buffer
+(`sceSdBlockTrans` mode `0x13`). Nexus's movies carry a second, surround track.
+Cross skips a movie in Nexus and Nine Breaker, and Start in Last Raven.
 
 ## Not lifted
 

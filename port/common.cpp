@@ -1,4 +1,5 @@
 #include "games.h"
+#include "ps2host/iop_vm.h"
 
 namespace open_sky {
 
@@ -6,19 +7,16 @@ void Skip(u32 address, const char* why) {
     ps2host::Override(address, [](lifted::Context&) {}, why);
 }
 
-void SkipOk(u32 address, const char* why) {
-    ps2host::Override(address, [](lifted::Context& c) { c.r[2] = 1; }, why);
-}
-
-// shortcut: no sound at all, replace with FSSDIVAG and FSMFSTRM on the engine's sound core
-void RegisterSilentSound() {
-    ps2host::RegisterRpcServer(0x101Au, [](u32 procedure, const std::vector<u8>&) {
-        std::vector<u8> reply(16, 0);
-        const u32 what = procedure & 0xFFFFFF00u;
-        // the menus wait for these two: the sound bank is ready, and the upload to the sound chip is done
-        if (what == 0x40000800u || what == 0x40000B00u) reply[0] = 1;
-        return reply;
-    });
+// The games' own sound drivers, run as they are on the engine's IOP. libsd, which they all play through, is the engine's.
+// Modules without a name go by their size.
+void RunSoundModules() {
+    for (const char* module : {
+             "Midi_Sequencer_Module", "SPU2_Synthesizer_Module", "SE_Sequence_Input_Module",    // Sony's
+             "FSMFSTRM.IRX", "FSSDIVAG.IRX",                                                    // both generations' streaming
+             "unnamed-6207", "unnamed-18895", "unnamed-21647", "sdr_driver", "unnamed-14607",   // Nexus and Nine Breaker
+             "fssd", "fssdsynt", "fssdmidi",                                                    // Last Raven
+         })
+        ps2host::iop::RunModule(module);
 }
 
 }  // namespace open_sky

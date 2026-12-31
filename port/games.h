@@ -20,13 +20,11 @@ struct Game {
 /* Both Nexus discs run the same executable under different names. */
 extern const Game kNexusEvolution, kNexusRevolution, kNineBreaker, kLastRaven;
 
-/* Skips a function the host already does the job of, or can't do yet. */
+/* Skips a function the host already does the job of. */
 void Skip(u32 address, const char* why);
-/* As Skip, for a function whose caller wants a 1 back. */
-void SkipOk(u32 address, const char* why);
 
-/* FromSoftware's sound driver, answering "done" so nothing waits on it. */
-void RegisterSilentSound();
+/* Sound: the driver modules on the disc, in the engine's IOP interpreter. */
+void RunSoundModules();
 
 }  // namespace open_sky
 
