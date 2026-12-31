@@ -11,7 +11,7 @@ static void Overrides() {
     RunSoundModules();
 }
 
-const Game kLastRaven = {"Armored Core: Last Raven", "SLUS_213.38",
+const Game kLastRaven = {"Armored Core: Last Raven", "LAST RAVEN", "SLUS_213.38",
                          "a2094bee85cbdf069d1c5afee39013e3dfd8633ef19972cbf1456e284c682dea",
                          OPEN_SKY_TABLES_OF(aclr), Overrides};
 

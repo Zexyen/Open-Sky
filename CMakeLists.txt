@@ -17,7 +17,28 @@ add_compile_options("-ffile-prefix-map=${CMAKE_CURRENT_LIST_DIR}/=" -ffp-contrac
 
 add_subdirectory(engine/host ${CMAKE_BINARY_DIR}/ps2host)
 
-set(sources port/open_sky_main.cpp port/common.cpp)
+# The launcher's fonts and logos go into the executable, so there's nothing to ship next to it.
+set(assets "#pragma once\n")
+foreach(asset
+        kFontOrbitron700=port/fonts/orbitron-700.ttf
+        kFontOrbitron900=port/fonts/orbitron-900.ttf
+        kFontRajdhani600=port/fonts/rajdhani-600.ttf
+        kFontRajdhani700=port/fonts/rajdhani-700.ttf
+        kLogoPng=docs/brand/logo/open-sky-logo-dark.png
+        kIconPng=docs/brand/icon/open-sky-icon-256.png)
+    string(REGEX MATCH "^(.*)=(.*)$" _ ${asset})
+    set(name ${CMAKE_MATCH_1})
+    set(file ${CMAKE_CURRENT_LIST_DIR}/${CMAKE_MATCH_2})
+    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${file})
+    file(READ ${file} bytes HEX)
+    string(REGEX REPLACE "(..)" "0x\\1," bytes "${bytes}")
+    string(APPEND assets "inline constexpr unsigned char ${name}[] = {${bytes}};\n")
+endforeach()
+file(CONFIGURE OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/launcher_assets.h CONTENT "${assets}" @ONLY)
+# only these two, as a new include folder for the whole target would recompile every game
+set_source_files_properties(port/launcher.cpp port/affogato_ui.cpp PROPERTIES INCLUDE_DIRECTORIES ${CMAKE_CURRENT_BINARY_DIR})
+
+set(sources port/open_sky_main.cpp port/common.cpp port/launcher.cpp port/affogato_ui.cpp)
 set(definitions "")
 foreach(game ${OPEN_SKY_GAMES})
     file(GLOB generated CONFIGURE_DEPENDS "${OPEN_SKY_GENERATED_DIR}/${game}/*.cpp")

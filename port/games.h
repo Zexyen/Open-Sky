@@ -1,13 +1,20 @@
 #pragma once
 
 #include <cstddef>
+#include <string>
+#include <vector>
 
 #include "ps2host/host.h"
+
+namespace ps2host {
+struct LauncherContext;
+}
 
 namespace open_sky {
 
 struct Game {
     const char* title;
+    const char* short_name;     // in the launcher
     const char* executable;     // what the disc boots
     const char* sha256;         // of that executable
     const ps2host::FunctionEntry* functions;
@@ -19,6 +26,21 @@ struct Game {
 
 /* Both Nexus discs run the same executable under different names. */
 extern const Game kNexusEvolution, kNexusRevolution, kNineBreaker, kLastRaven;
+
+/* The games in this build. */
+const std::vector<const Game*>& Games();
+
+/* Which of them a disc image is, or null and why it's none of them. */
+const Game* GameOnDisc(const std::string& image, std::string* problem);
+
+/* Makes `game` the one the host runs. `data` is where the settings and the memory card are. */
+void Activate(const Game& game, const std::string& data);
+
+/* The launcher, inside the game's window: true once it has activated a game and set its disc. */
+bool RunLauncher(ps2host::LauncherContext* context);
+
+/* Draws the launcher's screens into `folder` without a window, for boot_test.py. */
+bool DumpLauncher(const std::string& folder, const std::string& data, const std::string& program);
 
 /* Skips a function the host already does the job of. */
 void Skip(u32 address, const char* why);

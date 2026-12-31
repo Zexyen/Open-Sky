@@ -1,19 +1,23 @@
 #!/usr/bin/env python3
 """Plays each game from boot into an AC test and back, and checks its overlays were swapped and there was sound.
+Also checks that the launcher finds the discs.
 
     python3 scripts/boot_test.py [acnx acnb aclr]
 
-The button presses are games/<game>/port/runs/ac_test.args. Pictures, sound and logs go to build/boot_test/<game>.
+The button presses are games/<game>/port/runs/ac_test.args. Pictures, sound and logs go to build/boot_test/<game>,
+and the launcher's screens to build/boot_test/launcher.
 """
 
 import array
+import os
 import re
 import subprocess
 import sys
 import tempfile
 import wave
+from pathlib import Path
 
-from build_open_sky import BUILD, GAMES, ROOT, disc
+from build_open_sky import BUILD, GAMES, ROOT, config, disc
 
 LOAD_OVERLAY = {"acnx": "0x00194A30", "acnb": "0x001E3470", "aclr": "0x001CC6A0"}
 MENU, MISSION = 1, 0
@@ -55,10 +59,30 @@ def start(game: str, card: str):
         stdout=log, stderr=subprocess.STDOUT)
 
 
+def launcher_problems(games: list[str]) -> list[str]:
+    """What's wrong with the launcher, started without a window next to the discs."""
+    out = BUILD / "boot_test" / "launcher"
+    out.mkdir(parents=True, exist_ok=True)
+    keys = {game: f"disc_{config(game)['executable']}" for game in games}
+    with tempfile.TemporaryDirectory() as data:
+        settings = Path(data) / "open-sky" / "pc_settings.ini"
+        settings.parent.mkdir()
+        # a disc that has moved since last time has to be found again
+        settings.write_text(f"{keys[games[0]]}=/moved/away.iso\n", encoding="utf-8")
+        code = subprocess.run([str(BUILD / "open-sky")], cwd=ROOT,
+                              env={**os.environ, "XDG_DATA_HOME": data, "OPEN_SKY_LAUNCHER_DUMP": str(out)}).returncode
+        saved = dict(line.split("=", 1) for line in settings.read_text(encoding="utf-8").splitlines() if "=" in line)
+    found = [f"{game}'s disc wasn't found" for game, key in keys.items() if not Path(saved.get(key, "")).is_file()]
+    return found + ([f"it ended with {code}"] if code else [])
+
+
 def main() -> int:
-    failed = 0
+    games = sys.argv[1:] or list(GAMES)
+    wrong = launcher_problems(games)
+    print(f"launcher: {'; '.join(wrong) or 'ok'}")
+    failed = int(bool(wrong))
     with tempfile.TemporaryDirectory() as card:
-        runs = {game: start(game, card) for game in sys.argv[1:] or GAMES}
+        runs = {game: start(game, card) for game in games}
         for game, (log, process) in runs.items():
             process.wait()
             log.seek(0)

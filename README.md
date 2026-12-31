@@ -1,5 +1,12 @@
 # Open Sky
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: light)" srcset="docs/brand/logo/open-sky-logo-light.svg">
+    <img src="docs/brand/logo/open-sky-logo-dark.svg" alt="Open Sky" width="480">
+  </picture>
+</p>
+
 An early native PC port of three PS2 *Armored Core* games, statically recompiled
 into one executable on [ps2-port-engine](https://github.com/Zexyen/ps2-port-engine):
 
@@ -20,8 +27,8 @@ with movies, music and sound effects.
 This is a base to build on, not something to play yet:
 
 - Story missions haven't been tested.
-- *Nexus* can't change discs while it's running.
-- There's no launcher.
+- *Nexus* can't change discs while it's running. Close it and start the other
+  disc from the launcher.
 - Only Linux builds have been tested.
 
 What's known about the games is in [docs/FINDINGS.md](docs/FINDINGS.md).
@@ -57,10 +64,22 @@ emulator. It takes over an hour, and remembers what it has already checked.
 ## Run
 
 ```sh
+build/open-sky
+```
+
+This opens the Affogato launcher. It looks for your disc images in the folder you
+start it from, next to `open-sky` and in `~/.local/share/open-sky`, and remembers
+where they are. For a disc that's somewhere else, go to **ASSEMBLY** and press
+**BROWSE**. Then pick a game, and it starts in the same window. You can use a
+keyboard, a mouse or a controller. F9 opens the PC settings while a game is running.
+
+To skip the launcher, name the disc, which decides which game runs:
+
+```sh
 build/open-sky --disc "Armored Core - Last Raven (USA).iso"
 ```
 
-The disc decides which game runs. Settings and the memory card are kept in
+Settings and the memory card, which all the games share, are kept in
 `~/.local/share/open-sky`.
 
 While developing, use the script instead. It passes on any ps2-port-engine
@@ -75,7 +94,10 @@ python3 scripts/build_open_sky.py run aclr -- --window --gpu --memcard build/mem
 ```text
 engine/     ps2-port-engine (submodule)
 games/      each game's configuration, and its menu and mission overlays
-port/       the entry point and each game's overrides
+port/       the entry point, the launcher and each game's overrides
 scripts/    build_open_sky.py, and boot_test.py to check all three still run
-docs/       what's known about the discs and the code
+docs/       what's known about the discs and the code, and the logos
 ```
+
+The launcher's fonts, Orbitron and Rajdhani, are under the SIL Open Font License
+(`port/fonts/OFL-*.txt`).

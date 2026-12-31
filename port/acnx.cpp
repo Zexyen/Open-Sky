@@ -13,9 +13,9 @@ static void Overrides() {
 
 static constexpr const char* kSha256 = "94293e3104f77f48e876a51ec297bfa6c8bb21b5418d56c1c9d17c212162e4b3";
 
-const Game kNexusEvolution = {"Armored Core: Nexus (Evolution)", "SLUS_209.86", kSha256,
+const Game kNexusEvolution = {"Armored Core: Nexus (Evolution)", "NEXUS EVOLUTION", "SLUS_209.86", kSha256,
                               OPEN_SKY_TABLES_OF(acnx), Overrides};
-const Game kNexusRevolution = {"Armored Core: Nexus (Revolution)", "SLUS_210.79", kSha256,
+const Game kNexusRevolution = {"Armored Core: Nexus (Revolution)", "NEXUS REVOLUTION", "SLUS_210.79", kSha256,
                                OPEN_SKY_TABLES_OF(acnx), Overrides};
 
 }  // namespace open_sky
