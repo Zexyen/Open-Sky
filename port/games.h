@@ -104,6 +104,18 @@ void RegisterControls(const Controls& game, const ps2host::FunctionEntry* functi
                       const ps2host::OverlayEntry* overlays, std::size_t overlay_count);
 int MouseSensitivity();         // in percent
 
+/* The menus' button prompts. */
+struct Prompts {
+    const char* atlas;          // the texture they're in, null for Last Raven's, which has several of its own
+    const char* header;         // the one with the START at the top of the menus
+    bool header_buttons;        // it has small buttons too
+    const char* overlay;        // that the Key Assign screen is in, and its function there
+    u32 key_assign;
+};
+void RegisterPrompts(const Prompts& game, const ps2host::OverlayEntry* overlays, std::size_t overlay_count);
+/* Every pad read: shows the prompts for what was last played with. */
+void UpdatePrompts(bool keys_or_mouse);
+
 /* Sound: the driver modules on the disc, in the engine's IOP interpreter. */
 void RunSoundModules();
 

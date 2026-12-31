@@ -4,7 +4,7 @@ the mission was shown at that resolution.
 Also checks that the launcher finds the discs, and that the launcher and the settings panel can be drawn.
 
 It does it at 4:3 and at 16:9, where the middle of the picture has to be the 4:3 one, and once more with a left click in
-place of every press of Cross.
+place of every press of Cross, which also has to change the menus' button prompts to the keyboard's.
 
     python3 scripts/boot_test.py [acnx acnb aclr]
 
@@ -27,6 +27,7 @@ from build_open_sky import BUILD, GAMES, ROOT, config, disc
 LOAD_OVERLAY = {"acnx": "0x00194A30", "acnb": "0x001E3470", "aclr": "0x001CC6A0"}
 MENU, MISSION = 1, 0
 IN_MISSION = {"acnx": 6350, "acnb": 5750, "aclr": 6000}     # a frame with the floor in view
+IN_MENU = {"acnx": 5520, "acnb": 4740, "aclr": 5250}      # a frame with START at the top right
 SCALE = 4
 
 
@@ -108,6 +109,21 @@ def keeps_its_shape(game: str) -> bool:
     return 0 < squeezed < stretched / 2
 
 
+def prompts_changed(game: str) -> bool:
+    """Whether the mouse run has another prompt than the plain one where START is, and the same title on the left."""
+    name = f"frame_{IN_MENU[game]:06d}.bmp"
+    paths = [folder(game, "4:3") / name, BUILD / "boot_test" / f"{game}-mouse" / name]
+    if not all(path.is_file() for path in paths):
+        return False
+    (width, height, a), (_, _, b) = map(picture, paths)
+
+    def change(x0, x1):     # of the top of the picture, out of 255
+        at = [(y * width + x) * 4 + c for y in range(int(height * 0.03), int(height * 0.07))
+              for x in range(int(width * x0), int(width * x1)) for c in range(3)]
+        return sum(abs(a[i] - b[i]) for i in at) / len(at)
+    return change(0.78, 0.83) > 5 and change(0.02, 0.3) < 1
+
+
 def start(game: str, card: str, aspect: str, mouse: bool = False):
     out = BUILD / "boot_test" / f"{game}-mouse" if mouse else folder(game, aspect)
     out.mkdir(parents=True, exist_ok=True)
@@ -183,6 +199,8 @@ def main() -> int:
             process.wait()
             log.seek(0)
             wrong = problems(log.read(), LOAD_OVERLAY[game])
+            if not prompts_changed(game):
+                wrong.append("the prompts aren't the keyboard's")
             print(f"{game} mouse: {'; '.join(wrong) or 'ok'}")
             failed += bool(wrong)
     return failed

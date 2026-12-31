@@ -137,6 +137,27 @@ information names everything here, and Nexus and Last Raven have the same code a
 - The mouse is added to the heading and the view angle after `__ExecViewAng`, so it isn't held to the AC's turn speed.
 - Circle goes back in the menus of all three.
 
+## Button prompts
+
+`port/prompts.cpp` draws them and has the engine use them in place of these textures, named as in a PCSX2 texture pack:
+
+| Game | Texture | What's in it |
+|---|---|---|
+| Nexus | `38c27364b2c76797-969fb2cd54d5af5e-00001dd3` | all the buttons |
+| | `b030b0e954c61545-61c22c50e160697e-00002213` | the menus' `START` and small buttons, among other art |
+| Nine Breaker | `ef45ef4f14389062-e3d5e018ee3ca7f0-00001dd3` | all the buttons |
+| | `2de765817a1892a8-f7e847bfedf9cf00-00002213` | the menus' `START`, among other art |
+| Last Raven | `cd8600d329b34033-2e9de82b0192b628-00001e13` | Key Assign's buttons |
+| | `fdee1e92fb3bf4e7-8841b650708104f9-00001994` | L1 to R2 tabs |
+
+- The textures with other art are only drawn over where the buttons are.
+- The rest of Last Raven's are in its font, in two sizes. It uploads a row of up to three at (2, 2) of a 128x64 texture
+  and draws each with a `REGION_CLAMP`, so the name is a hash of that icon alone. The rows are 64x32, one after another
+  in memory (`0x008016F0` to `0x00808EF0` in the garage).
+- Its 3D preview is drawn in the same GS memory, so the engine has to look at which of the texels are the icon's.
+- Nexus and Nine Breaker use the same texture on the Key Assign screen, `__MenuKeyCnfg_Play` (`0x01DC1700` and
+  `0x01E584E0` in the menu overlay). Escape pauses in a mission, so the keyboard's Circle is `C` there, not `Esc`.
+
 ## Not lifted
 
 Five functions in each executable are refused, for the same reasons in all three:

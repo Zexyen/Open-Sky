@@ -36,6 +36,7 @@ static void Overrides() {
     RunSoundModules();
     RegisterControls(kControls, open_sky_acnx::kGuestFunctions, open_sky_acnx::kGuestFunctionCount, open_sky_acnx_Overlays,
                      open_sky_acnx_OverlayCount);
+    RegisterPrompts({"38c27364b2c76797-969fb2cd54d5af5e-00001dd3", "b030b0e954c61545-61c22c50e160697e-00002213", true, "acnx_menu", 0x01DC1700u}, open_sky_acnx_Overlays, open_sky_acnx_OverlayCount);
     RegisterWidescreen(kWidescreen, open_sky_acnx::kGuestFunctions, open_sky_acnx::kGuestFunctionCount);
 }
 
