@@ -34,6 +34,12 @@ This is a base to build on, not something to play yet:
 
 What's known about the games is in [docs/FINDINGS.md](docs/FINDINGS.md).
 
+## Download
+
+Linux x86-64 builds are on the [releases page](https://github.com/Zexyen/Open-Sky/releases).
+They need glibc 2.35 or later (Ubuntu 22.04, Debian 12, SteamOS) and Vulkan 1.1.
+Then go to [Run](#run).
+
 ## Build
 
 You need Linux x86-64, Python 3, clang, CMake, Ninja, and about 32 GB of memory
@@ -61,6 +67,10 @@ work on one game.
 
 `lift --verify` also checks every function against the original code in an
 emulator. It takes over an hour, and remembers what it has already checked.
+
+`python3 scripts/release.py` makes the packages for a release, in
+`build/release`. It needs Docker, and the version is `version` in each
+`games/*/game.json`.
 
 ## Run
 
@@ -119,7 +129,7 @@ python3 scripts/build_open_sky.py run aclr -- --window --gpu --memcard build/mem
 engine/     ps2-port-engine (submodule)
 games/      each game's configuration, and its menu and mission overlays
 port/       the entry point, the launcher, the settings panel, widescreen and each game's overrides
-scripts/    build_open_sky.py, and boot_test.py to check all three still run
+scripts/    build_open_sky.py, boot_test.py to check all three still run, and release.py
 docs/       what's known about the discs and the code, and the logos
 ```
 
