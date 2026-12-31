@@ -15,11 +15,10 @@ into one executable on [ps2-port-engine](https://github.com/Zexyen/ps2-port-engi
 
 ## Status
 
-All three games boot to their garage, start an AC test and return to the menu.
+All three games boot to their garage, start an AC test and return to the menu,
+with movies, music and sound effects.
 This is a base to build on, not something to play yet:
 
-- There's no sound. The games' own sound driver is replaced by one that stays silent.
-- Movies are skipped, as they wait for their sound.
 - Story missions haven't been tested.
 - *Nexus* can't change discs while it's running.
 - There's no launcher.
