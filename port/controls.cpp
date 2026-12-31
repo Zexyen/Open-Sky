@@ -194,6 +194,12 @@ u16 Menus() {
     return held & u16(~g_stale);
 }
 
+u16 ReadPad() {
+    const u16 held = Menus();
+    UpdatePrompts(held || g_injected);
+    return held;
+}
+
 }  // namespace
 
 int MouseSensitivity() { return std::clamp(std::atoi(ps2host::Setting("mouse_sensitivity", "100").c_str()), 10, 300); }
@@ -201,7 +207,7 @@ int MouseSensitivity() { return std::clamp(std::atoi(ps2host::Setting("mouse_sen
 void RegisterControls(const Controls& game, const ps2host::FunctionEntry* functions, std::size_t count,
                       const ps2host::OverlayEntry* overlays, std::size_t overlay_count) {
     g_game = &game;
-    ps2host::SetPadHook(Menus);
+    ps2host::SetPadHook(ReadPad);
     const auto find = [](const ps2host::FunctionEntry* table, std::size_t size, u32 address) {
         return std::lower_bound(table, table + size, address, [](const ps2host::FunctionEntry& entry, u32 at) {
                    return entry.address < at;

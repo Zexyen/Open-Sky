@@ -146,12 +146,17 @@ These follow the game's own Key Assign. The controller buttons on the keyboard (
 still work, and `V` is the one for purging. The mouse's sensitivity and Invert Y are on the MOUSE tab of the PC
 settings. In a split screen the mouse and these keys are player 1's.
 
+The button prompts in the menus follow what you last pressed: keys for the keyboard and mouse, an Xbox controller's
+buttons, or the games' own for a PlayStation controller. Any other controller gets the Xbox ones. The Key Assign screen
+shows the controller buttons' keys (`C` for Circle, for example), as those are what it changes. The "PUSH START button"
+on the title screens and the picture of the controller stay as they are.
+
 ## Layout
 
 ```text
 engine/     ps2-port-engine (submodule)
 games/      each game's configuration, and its menu and mission overlays
-port/       the entry point, the launcher, the settings panel, widescreen and each game's overrides
+port/       the entry point, the launcher, the settings panel, widescreen, button prompts and each game's overrides
 scripts/    build_open_sky.py, boot_test.py to check all three still run, and release.py
 docs/       what's known about the discs and the code, and the logos
 ```

@@ -40,7 +40,7 @@ set_source_files_properties(port/launcher.cpp port/affogato_ui.cpp PROPERTIES IN
 
 set(sources port/open_sky_main.cpp port/common.cpp port/launcher.cpp port/settings_panel.cpp
     port/affogato_ui.cpp port/widescreen.cpp
-    port/controls.cpp)
+    port/controls.cpp port/prompts.cpp)
 set(definitions "")
 foreach(game ${OPEN_SKY_GAMES})
     file(GLOB generated CONFIGURE_DEPENDS "${OPEN_SKY_GENERATED_DIR}/${game}/*.cpp")

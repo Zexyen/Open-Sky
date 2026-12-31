@@ -62,6 +62,9 @@ boosts and jumps, Left Shift is overboost, F the extension, G the inside weapon,
 R centres the view and Esc pauses. In the menus the left button and Space
 confirm, the right button and Esc go back, and the wheel and WASD move.
 
+The button prompts in the menus follow what you last pressed: the keyboard's keys,
+an Xbox controller's buttons, or the games' own for a PlayStation controller.
+
 Your settings and the memory card, which all the games share, are in
 ~/.local/share/open-sky.
 

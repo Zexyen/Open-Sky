@@ -35,6 +35,7 @@ static void Overrides() {
     RunSoundModules();
     RegisterControls(kControls, open_sky_aclr::kGuestFunctions, open_sky_aclr::kGuestFunctionCount, open_sky_aclr_Overlays,
                      open_sky_aclr_OverlayCount);
+    RegisterPrompts({}, open_sky_aclr_Overlays, open_sky_aclr_OverlayCount);
     RegisterWidescreen(kWidescreen, open_sky_aclr::kGuestFunctions, open_sky_aclr::kGuestFunctionCount);
 }
 
