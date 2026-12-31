@@ -140,6 +140,12 @@ const std::vector<Setting>& Settings() {
              .fallback = "50", .low = 0, .high = 100, .step = 5, .unit = "%",
              .get = [] { return std::to_string(ps2host::AudioVolume()); },
              .set = [](const std::string& v) { ps2host::SetAudioVolume(std::atoi(v.c_str())); }},
+            {.tab = "MOUSE", .key = "mouse_sensitivity", .label = "Sensitivity",
+             .help = "How far the mouse turns the AC and its view in a mission.",
+             .fallback = "100", .low = 10, .high = 300, .step = 10, .unit = "%"},
+            {.tab = "MOUSE", .key = "invert_mouse_y", .label = "Invert Y",
+             .help = "Moving the mouse up looks down.",
+             .fallback = "off", .values = off_on, .labels = off_on_labels},
         };
         // the engine's own keys, which it doesn't let a port read
         const std::pair<int, int> defaults[] = {
@@ -201,7 +207,7 @@ void Reset(const Setting& s) {
 enum Button { kToggle, kUp, kDown, kLeft, kRight, kAccept, kBack, kDefault, kTabBefore, kTabAfter, kButtonCount };
 using Buttons = std::array<bool, kButtonCount>;
 
-const char* const kTabs[] = {"DISPLAY", "GRAPHICS", "AUDIO", "KEYBOARD"};
+const char* const kTabs[] = {"DISPLAY", "GRAPHICS", "AUDIO", "KEYBOARD", "MOUSE"};
 constexpr int kTabCount = int(std::size(kTabs));
 constexpr float kRowHeight = 41.0f;
 

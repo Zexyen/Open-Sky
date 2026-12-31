@@ -82,10 +82,10 @@ This opens the Affogato launcher. It looks for your disc images in the folder yo
 start it from, next to `open-sky` and in `~/.local/share/open-sky`, and remembers
 where they are. For a disc that's somewhere else, go to **ASSEMBLY** and press
 **BROWSE**. Then pick a game, and it starts in the same window. You can use a
-keyboard, a mouse or a controller.
+keyboard, a mouse or a controller, and [Mouse and keyboard](#mouse-and-keyboard) has the keys.
 
 F9 (or L3 and R3 together) opens the PC settings over the running game: resolution, aspect ratio,
-fullscreen, V-sync, HDR, anti-aliasing, volume and the keyboard's keys. Changes apply
+fullscreen, V-sync, HDR, anti-aliasing, volume, the keyboard's keys and the mouse. Changes apply
 right away and are saved, and an amber dot marks anything that isn't at its default.
 The game doesn't pause, but it gets no input while the panel is open.
 
@@ -122,6 +122,29 @@ option, and records code the lifter missed so that the next `build` includes it:
 ```sh
 python3 scripts/build_open_sky.py run aclr -- --window --gpu --memcard build/memcard
 ```
+
+## Mouse and keyboard
+
+In a mission the mouse turns the AC and its view directly, at any speed, not through a stick. The mouse is captured
+while you play, and let go when you pause, open the settings or switch windows.
+
+| Key or button | In a mission | In a menu |
+|---|---|---|
+| Mouse | Turn and look | |
+| Left button | Fire weapon | Confirm |
+| Right button | Left arm | Back |
+| Middle button, `R` | Center the view | |
+| Wheel | Change weapon | Up and down |
+| `W` `A` `S` `D` | Move and strafe | Up, left, down, right |
+| `Space` | Boost and jump | Confirm |
+| `Left Shift` | Overboost | |
+| `F` | Extension | |
+| `G` | Inside weapon | |
+| `Esc` | Pause | Back |
+
+These follow the game's own Key Assign. The controller buttons on the keyboard (arrows, `X`, `Z`, `C`, `V` and so on)
+still work, and `V` is the one for purging. The mouse's sensitivity and Invert Y are on the MOUSE tab of the PC
+settings. In a split screen the mouse and these keys are player 1's.
 
 ## Layout
 
