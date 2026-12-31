@@ -117,8 +117,12 @@ public:
         Flush(scale, scope);
     }
 
-    /* Forgets the packet it was in, when what comes next isn't followed. */
-    void Stop() { at_ = end_ = 0; }
+    /* Forgets the packet it was in, when what comes next isn't followed. The menus can end meanwhile too, and a mission's
+       SCISSOR narrowed like a menu's left old pictures at the sides of Nexus's area map (#20). */
+    void Stop() {
+        at_ = end_ = 0;
+        menu_[0] = menu_[1] = false;
+    }
 
 private:
     u64 registers_ = 0;
