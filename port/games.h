@@ -50,6 +50,19 @@ bool DumpSettingsPanel(const std::string& folder);
 /* Skips a function the host already does the job of. */
 void Skip(u32 address, const char* why);
 
+/* The translated function at `address`, what an override of it replaces. */
+ps2host::GuestFunction Original(const ps2host::FunctionEntry* functions, std::size_t count, u32 address);
+
+/* A function that waits for the vertical blank in a loop, and that loop's head. */
+struct BlankWait {
+    u32 function, loop;
+};
+/* Lets the game's thread sleep in sceGsSyncV's two, which would otherwise keep a core busy for most of each frame. */
+void SleepInBlankWaits(const BlankWait (&waits)[2], const ps2host::FunctionEntry* functions, std::size_t count);
+
+/* The same for the movie player's threads, which hand over to each other with mpg_SwitchThread while they wait. */
+void SleepInMovies(u32 switch_thread, const ps2host::FunctionEntry* functions, std::size_t count);
+
 /* How a function's 2D goes into a picture that isn't 4:3. */
 enum class Draw {
     kPage,      // kept 4:3 in the middle, like everything without a scope

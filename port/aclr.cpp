@@ -23,6 +23,9 @@ static void Overrides() {
     // the host already provides these kernel services, and the patches would replace them
     Skip(0x0011C330u, "_InitAlarm kernel patch");
     Skip(0x0011B4A8u, "kernel 0x80075000 patch");
+    SleepInBlankWaits({{0x00113330u, 0x00113370u}, {0x001133C0u, 0x00113410u}},
+                      open_sky_aclr::kGuestFunctions, open_sky_aclr::kGuestFunctionCount);
+    SleepInMovies(0x00149650u, open_sky_aclr::kGuestFunctions, open_sky_aclr::kGuestFunctionCount);
     RunSoundModules();
     RegisterWidescreen(kWidescreen, open_sky_aclr::kGuestFunctions, open_sky_aclr::kGuestFunctionCount);
 }
