@@ -111,9 +111,10 @@ bytes as without it.
 - Their 2D goes out on PATH3 as it's drawn, some of it from code that writes the
   GIF's registers itself. PATH2 only has shadows, which are projected already.
 - Last Raven's 2D goes in a display list (`*0x002B815C`, its end at `+8`) that's
-  sent on PATH2 later, so what drew a packet is known from its address.
+  sent on PATH2 later, so what drew a packet is known from its address. There are
+  two lists that take turns, each a start, a size and an end (`+0`, `+4`, `+8`).
 - The lock-on box is made of lines projected from the 3D, so it narrows with the
-  view and still shows where the lock works.
+  view and still shows where the lock works. It mustn't be narrowed again as 2D.
 - Some of the menus' panels wait just outside the 4:3 picture to slide in, and
   the loading screen's light passes behind a mask that ends at its edge. Both are
   cut off there.
