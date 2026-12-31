@@ -12,6 +12,7 @@ static const Widescreen kWidescreen = {
     .movie = 0x00149110u,
     .hud = 0x00246640u,
     .scopes = {
+        {0x00247A50u, Draw::kMarker},       // draw_wep_sight
         {0x00248900u, Draw::kMarker},       // draw_wep_lock
         {0x00248530u, Draw::kMarker},       // draw_mis_seeker
         {0x0024C8C0u, Draw::kMarker},       // __MAPST_DrawStringEx
