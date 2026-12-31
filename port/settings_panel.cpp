@@ -115,6 +115,9 @@ const std::vector<Setting>& Settings() {
                  ps2host::SetSetting("msaa", v);
                  ps2host::ApplyGraphicsEnhancements();
              }},
+            {.tab = "GRAPHICS", .key = "motion_blur", .label = "Motion blur",
+             .help = "The games' own blur, which mixes the last picture into the next one. Off is sharper in motion.",
+             .fallback = "on", .values = off_on, .labels = off_on_labels},
             {.tab = "GRAPHICS", .key = "texture_pack", .label = "Texture pack",
              .help = "Uses the textures of your texture pack instead of the game's. Tab switches it too.",
              .fallback = "on", .values = off_on, .labels = off_on_labels,

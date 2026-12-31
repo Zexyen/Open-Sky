@@ -4,6 +4,7 @@
 #include "games.h"
 #include "ps2host/iop_vm.h"
 #include "ps2host/run.h"
+#include "ps2host/settings.h"
 
 namespace open_sky {
 
@@ -54,6 +55,17 @@ static void SwitchMovieThread(lifted::Context& c) {
 void SleepInMovies(u32 switch_thread, const ps2host::FunctionEntry* functions, std::size_t count) {
     g_switch_thread = Original(functions, count, switch_thread);
     ps2host::Override(switch_thread, SwitchMovieThread, "mpg_SwitchThread");
+}
+
+static ps2host::GuestFunction g_draw_blur;
+
+static void DrawBlur(lifted::Context& c) {
+    if (ps2host::SettingOn("motion_blur", true)) g_draw_blur(c);
+}
+
+void RegisterMotionBlur(u32 draw_blur, const ps2host::FunctionEntry* functions, std::size_t count) {
+    g_draw_blur = Original(functions, count, draw_blur);
+    ps2host::Override(draw_blur, DrawBlur, "motion blur");
 }
 
 // The games' own sound drivers, run as they are on the engine's IOP. libsd, which they all play through, is the engine's.

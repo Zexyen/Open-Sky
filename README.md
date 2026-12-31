@@ -85,7 +85,7 @@ where they are. For a disc that's somewhere else, go to **ASSEMBLY** and press
 keyboard, a mouse or a controller, and [Mouse and keyboard](#mouse-and-keyboard) has the keys.
 
 F9 (or L3 and R3 together) opens the PC settings over the running game: resolution, aspect ratio,
-fullscreen, V-sync, HDR, anti-aliasing, volume, the keyboard's keys and the mouse. Changes apply
+fullscreen, V-sync, HDR, anti-aliasing, motion blur, volume, the keyboard's keys and the mouse. Changes apply
 right away and are saved, and an amber dot marks anything that isn't at its default.
 The game doesn't pause, but it gets no input while the panel is open.
 
