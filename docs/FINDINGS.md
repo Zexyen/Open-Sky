@@ -49,6 +49,23 @@ they're picked by size: `unnamed-6207` is `fssd`, `unnamed-18895` the ADS plugin
 - The title music in Last Raven is at LBA 269321, in `BMSS.DAT`: an `SShd` header,
   then 48 kHz stereo ADPCM with 0x400 bytes a channel.
 
+## Picture
+
+Missions are drawn at 512x224, one field at a time, and menus at 640x448. How a
+mission's picture gets to the screen matters for resolution scaling, as every step
+that goes through GS memory brings it back to 1x:
+
+- Nexus and Nine Breaker draw the scene at FBP `0x38` in 24 bits (`PSMCT24`), then
+  the motion blur and HUD over it in 32. Sprites copy that to FBP `0` in 24 bits,
+  which is shown as 32.
+- Last Raven draws everything at FBP `0x38` in 32 bits, and a GS local copy moves
+  it to FBP `0`.
+
+The engine keeps the scaled picture through all of these. `boot_test.py` plays at 4x and
+checks that the scene, not just the HUD, was shown at 4x.
+
+The noise next to "Agetec" on Last Raven's title screen is there at 1x too.
+
 ## Movies
 
 The players read their `.PSS` files with `sceCdStRead` (N-command 9), not

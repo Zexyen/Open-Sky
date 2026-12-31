@@ -78,6 +78,10 @@ fullscreen, V-sync, HDR, anti-aliasing, volume and the keyboard's keys. Changes 
 right away and are saved, and an amber dot marks anything that isn't at its default.
 The game doesn't pause, but it gets no input while the panel is open.
 
+**Resolution** goes up to 6 times the PS2's. Missions are drawn at 512x224 a field, so
+they need a higher setting than the menus do: 4x (2048x896) is a good start on a 1080p
+screen. Movies and the games' own 2D art stay as sharp as they are on the disc.
+
 To skip the launcher, name the disc, which decides which game runs:
 
 ```sh
