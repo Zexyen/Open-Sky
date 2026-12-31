@@ -98,14 +98,15 @@ int main(int argc, char** argv) {
     std::error_code error;
     std::filesystem::create_directories(data, error);
     ps2host::LoadSettings((data / "pc_settings.ini").string());
+    open_sky::AddSettingsPanel();
     // the launcher or just a disc means someone wants to play
     const bool play = !game || args.size() == 3;
     if (game) {
         open_sky::Activate(*game, data.string());
     } else {
         const std::string program = std::filesystem::read_symlink("/proc/self/exe", error).parent_path().string();
-        if (const char* folder = std::getenv("OPEN_SKY_LAUNCHER_DUMP"))
-            return open_sky::DumpLauncher(folder, data.string(), program) ? 0 : 1;
+        if (const char* folder = std::getenv("OPEN_SKY_DUMP_SCREENS"))
+            return open_sky::DumpLauncher(folder, data.string(), program) && open_sky::DumpSettingsPanel(folder) ? 0 : 1;
         ps2host::SetGameTitle("Open Sky");
         ps2host::SetGameIdentity("Open Sky", OPEN_SKY_VERSION, "", "", data.string(), program);
         ps2host::SetCustomLauncher({&open_sky::RunLauncher});

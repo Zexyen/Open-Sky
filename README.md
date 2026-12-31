@@ -71,7 +71,12 @@ This opens the Affogato launcher. It looks for your disc images in the folder yo
 start it from, next to `open-sky` and in `~/.local/share/open-sky`, and remembers
 where they are. For a disc that's somewhere else, go to **ASSEMBLY** and press
 **BROWSE**. Then pick a game, and it starts in the same window. You can use a
-keyboard, a mouse or a controller. F9 opens the PC settings while a game is running.
+keyboard, a mouse or a controller.
+
+F9 (or L3 and R3 together) opens the PC settings over the running game: resolution,
+fullscreen, V-sync, HDR, anti-aliasing, volume and the keyboard's keys. Changes apply
+right away and are saved, and an amber dot marks anything that isn't at its default.
+The game doesn't pause, but it gets no input while the panel is open.
 
 To skip the launcher, name the disc, which decides which game runs:
 
@@ -94,7 +99,7 @@ python3 scripts/build_open_sky.py run aclr -- --window --gpu --memcard build/mem
 ```text
 engine/     ps2-port-engine (submodule)
 games/      each game's configuration, and its menu and mission overlays
-port/       the entry point, the launcher and each game's overrides
+port/       the entry point, the launcher, the settings panel and each game's overrides
 scripts/    build_open_sky.py, and boot_test.py to check all three still run
 docs/       what's known about the discs and the code, and the logos
 ```

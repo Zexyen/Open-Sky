@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Plays each game from boot into an AC test and back, and checks its overlays were swapped and there was sound.
-Also checks that the launcher finds the discs.
+Also checks that the launcher finds the discs, and that the launcher and the settings panel can be drawn.
 
     python3 scripts/boot_test.py [acnx acnb aclr]
 
 The button presses are games/<game>/port/runs/ac_test.args. Pictures, sound and logs go to build/boot_test/<game>,
-and the launcher's screens to build/boot_test/launcher.
+and the screens of the launcher and the settings panel to build/boot_test/launcher.
 """
 
 import array
@@ -70,7 +70,7 @@ def launcher_problems(games: list[str]) -> list[str]:
         # a disc that has moved since last time has to be found again
         settings.write_text(f"{keys[games[0]]}=/moved/away.iso\n", encoding="utf-8")
         code = subprocess.run([str(BUILD / "open-sky")], cwd=ROOT,
-                              env={**os.environ, "XDG_DATA_HOME": data, "OPEN_SKY_LAUNCHER_DUMP": str(out)}).returncode
+                              env={**os.environ, "XDG_DATA_HOME": data, "OPEN_SKY_DUMP_SCREENS": str(out)}).returncode
         saved = dict(line.split("=", 1) for line in settings.read_text(encoding="utf-8").splitlines() if "=" in line)
     found = [f"{game}'s disc wasn't found" for game, key in keys.items() if not Path(saved.get(key, "")).is_file()]
     return found + ([f"it ended with {code}"] if code else [])

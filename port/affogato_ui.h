@@ -1,15 +1,17 @@
-// The Affogato launcher's look: a software canvas, the fonts, the tunnel behind it all and the bars at the bottom.
-// It's Layered's kit (port/affogato_ui.h there) in Open Sky's colours, without the settings panel.
+// The look the launcher and the F9 panel share: a software canvas, the fonts, the tunnel behind it all and the bars at the bottom.
+// It's Layered's kit (port/affogato_ui.h there) in Open Sky's colours.
 #pragma once
 
 #include <algorithm>
 #include <array>
 #include <cctype>
+#include <chrono>
 #include <cmath>
 #include <cstdint>
 #include <string>
 #include <vector>
 
+#include "ps2host/run.h"
 #include "ps2rt/types.h"
 
 namespace open_sky::ui {
@@ -104,6 +106,31 @@ struct Canvas {
         for (int y = y0; y < y1; ++y) {
             u32* row = base + std::size_t(y) * std::size_t(w);
             for (int x = x0; x < x1; ++x) row[x] = BlendPixel(row[x], c.r, c.g, c.b, c.a);
+        }
+    }
+
+    void FillRectGradV(int x0, int y0, int rw, int rh, Rgba top, Rgba bot) {
+        if (rw <= 0 || rh <= 0) return;
+        const int cx0 = std::max(0, x0), cx1 = std::min(w, x0 + rw);
+        const int cy0 = std::max(0, y0), cy1 = std::min(h, y0 + rh);
+        if (cx0 >= cx1 || cy0 >= cy1) return;
+        const float denom = float(std::max(1, rh - 1));
+        u32* base = pixels->data();
+        for (int y = cy0; y < cy1; ++y) {
+            const float t = float(y - y0) / denom;
+            const Rgba c{
+                u8(top.r + (bot.r - top.r) * t + 0.5f),
+                u8(top.g + (bot.g - top.g) * t + 0.5f),
+                u8(top.b + (bot.b - top.b) * t + 0.5f),
+                u8(top.a + (bot.a - top.a) * t + 0.5f),
+            };
+            if (c.a == 0) continue;
+            u32* row = base + std::size_t(y) * std::size_t(w);
+            if (c.a == 255) {
+                std::fill_n(row + cx0, std::size_t(cx1 - cx0), PackBgra(c.r, c.g, c.b));
+            } else {
+                for (int x = cx0; x < cx1; ++x) row[x] = BlendPixel(row[x], c.r, c.g, c.b, c.a);
+            }
         }
     }
 
@@ -401,6 +428,8 @@ void DrawTextCenteredV(Canvas& cv, FontId id, int px_size, float letter_spacing,
                        float y0, float bh, Rgba color, float max_w = -1.0f);
 void DrawTextCentered(Canvas& cv, FontId id, int px_size, float letter_spacing, const std::string& text, float x0,
                       float y0, float bw, float bh, Rgba color);
+void DrawTextWrapped(Canvas& cv, FontId id, int px_size, float line_h, const std::string& text, float x0, float y0,
+                     float max_w, float max_h, Rgba color);
 
 // ------------------------------------------------------------------ Backdrop, tunnel & chrome (affogato_ui.cpp)
 
@@ -414,14 +443,40 @@ void DrawBand(Canvas& cv, const RectF& band, const std::string& text, bool bad, 
 /* What each button does, at the right of `foot`, with the marks of the controller or keyboard in use.
    Returns where each one was drawn, for the mouse. */
 enum class PromptStyle { kPlayStation, kXbox, kKeyboard };
-enum class PromptAction { kSelect, kBack, kBrowse };
+enum class PromptAction { kSelect, kBack, kBrowse, kDefault };
 struct PromptHint {
     PromptAction action;
     const char* label;
 };
 std::vector<RectF> DrawPromptHints(Canvas& cv, const RectF& foot, const std::vector<PromptHint>& hints,
                                    PromptStyle style, float s);
-/* Saves BGRA pixels as a BMP, for DumpLauncher. */
+/* The button that goes to the tab before, or the one after. */
+void DrawTabButton(Canvas& cv, const RectF& r, bool after, PromptStyle style, float s);
+
+// shortcut: any other pad gets PlayStation marks, as the games show those anyway, until they have their own prompts
+inline PromptStyle PadStyle(const ps2host::HostPadState& pad) {
+    return pad.family == ps2host::ControllerFamily::kXbox ? PromptStyle::kXbox : PromptStyle::kPlayStation;
+}
+
+/* Turns buttons that are held into presses, and into repeats while they stay held. */
+template <std::size_t N>
+struct Presses {
+    std::array<bool, N> before{}, pressed{}, repeated{};
+    std::array<std::chrono::steady_clock::time_point, N> repeat_at{};
+
+    void Update(const std::array<bool, N>& held) {
+        const auto now = std::chrono::steady_clock::now();
+        for (std::size_t i = 0; i < N; ++i) {
+            pressed[i] = held[i] && !before[i];
+            // something held since before the first update has no time to repeat at, so it does nothing until it's let go
+            repeated[i] = pressed[i] || (held[i] && repeat_at[i].time_since_epoch().count() && now >= repeat_at[i]);
+            if (repeated[i]) repeat_at[i] = now + std::chrono::milliseconds(pressed[i] ? 340 : 95);
+        }
+        before = held;
+    }
+};
+
+/* Saves BGRA pixels as a BMP, for the screens boot_test.py draws. */
 bool WriteBmp(const std::string& path, const std::vector<u32>& pixels, u32 w, u32 h);
 
 }  // namespace open_sky::ui

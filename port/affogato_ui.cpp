@@ -231,6 +231,38 @@ void DrawTextCentered(Canvas& cv, FontId id, int px_size, float letter_spacing, 
     DrawTextCenteredV(cv, id, px_size, letter_spacing, shown, x0 + (bw - tw) * 0.5f, y0, bh, color);
 }
 
+void DrawTextWrapped(Canvas& cv, FontId id, int px_size, float line_h, const std::string& text, float x0, float y0,
+                     float max_w, float max_h, Rgba color) {
+    float asc = 0.0f, desc = 0.0f;
+    VerticalMetrics(id, px_size, &asc, &desc);
+    std::vector<std::string> words;
+    std::size_t i = 0;
+    while (i < text.size()) {
+        while (i < text.size() && text[i] == ' ') ++i;
+        const std::size_t start = i;
+        while (i < text.size() && text[i] != ' ') ++i;
+        if (i > start) words.push_back(text.substr(start, i - start));
+    }
+    std::string line;
+    float y = y0;
+    auto flush = [&] {
+        if (line.empty() || y + line_h > y0 + max_h + 2.0f) return;
+        DrawText(cv, id, px_size, 0.2f, line, x0, y + asc, color, max_w);
+        y += line_h;
+        line.clear();
+    };
+    for (const std::string& word : words) {
+        std::string cand = line.empty() ? word : line + " " + word;
+        if (!line.empty() && MeasureText(id, px_size, 0.2f, cand) > max_w) {
+            flush();
+            line = word;
+        } else {
+            line = std::move(cand);
+        }
+    }
+    flush();
+}
+
 // ------------------------------------------------------------------ Backdrop & Tunnel
 
 const std::vector<u32>& GetSpaceBackdrop(int w, int h) {
@@ -379,9 +411,10 @@ namespace {
 const char* ActionText(PromptStyle style, PromptAction action) {
     const bool keyboard = style == PromptStyle::kKeyboard;
     switch (action) {
-        case PromptAction::kSelect: return keyboard ? "ENTER" : "A";
-        case PromptAction::kBack:   return keyboard ? "ESC" : "B";
-        case PromptAction::kBrowse: return keyboard ? "B" : "Y";
+        case PromptAction::kSelect:  return keyboard ? "ENTER" : "A";
+        case PromptAction::kBack:    return keyboard ? "ESC" : "B";
+        case PromptAction::kBrowse:  return keyboard ? "B" : "Y";
+        case PromptAction::kDefault: return keyboard ? "DEL" : "Y";
     }
     return "";
 }
@@ -405,7 +438,7 @@ void DrawPromptActionGlyph(Canvas& cv, const RectF& r, PromptStyle style, Prompt
     if (style == PromptStyle::kXbox) {
         Rgba col{92, 224, 96, 255};
         if (action == PromptAction::kBack) col = {248, 92, 92, 255};
-        else if (action == PromptAction::kBrowse) col = {248, 214, 72, 255};
+        else if (action != PromptAction::kSelect) col = {248, 214, 72, 255};
         DrawCircleButton(cv, cx, cy, rad, WithAlpha(col, 210), WithAlpha(kGlyphBg, 240), s);
         DrawTextCentered(cv, kOrbitron700, std::max(9, int(std::round(11.5f * s))), 0.0f,
                          ActionText(style, action), r.x, r.y, r.w, r.h, col);
@@ -434,6 +467,11 @@ void DrawPromptActionGlyph(Canvas& cv, const RectF& r, PromptStyle style, Prompt
 }
 
 }  // namespace
+
+void DrawTabButton(Canvas& cv, const RectF& r, bool after, PromptStyle style, float s) {
+    const char* const names[][2] = {{"L1", "R1"}, {"LB", "RB"}, {"Q", "E"}};
+    DrawKeycapPill(cv, r, names[int(style)][after], s);
+}
 
 std::vector<RectF> DrawPromptHints(Canvas& cv, const RectF& foot, const std::vector<PromptHint>& hints,
                                    PromptStyle style, float s) {
