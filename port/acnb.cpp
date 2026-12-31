@@ -11,7 +11,7 @@ static void Overrides() {
     RunSoundModules();
 }
 
-const Game kNineBreaker = {"Armored Core: Nine Breaker", "SLUS_212.00",
+const Game kNineBreaker = {"Armored Core: Nine Breaker", "NINE BREAKER", "SLUS_212.00",
                            "cf12c80740970154c4ad57e1af11b2b06c006551ccb534074036ab2f6d7a70dd",
                            OPEN_SKY_TABLES_OF(acnb), Overrides};
 

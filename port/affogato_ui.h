@@ -1,0 +1,427 @@
+// The Affogato launcher's look: a software canvas, the fonts, the tunnel behind it all and the bars at the bottom.
+// It's Layered's kit (port/affogato_ui.h there) in Open Sky's colours, without the settings panel.
+#pragma once
+
+#include <algorithm>
+#include <array>
+#include <cctype>
+#include <cmath>
+#include <cstdint>
+#include <string>
+#include <vector>
+
+#include "ps2rt/types.h"
+
+namespace open_sky::ui {
+
+// ------------------------------------------------------------------ Palette: the logo's lime on its icon's indigo
+
+struct Rgba {
+    u8 r, g, b, a;
+};
+
+constexpr Rgba kVoid      = {5, 6, 18, 255};
+constexpr Rgba kBgCenter  = {29, 37, 99, 255};      // #1d2563
+constexpr Rgba kBgMid     = {13, 16, 46, 255};
+constexpr Rgba kWinBorder = {34, 42, 98, 255};
+constexpr Rgba kPanelBg   = {32, 41, 110, 148};
+constexpr Rgba kPanel2Bg  = {17, 21, 60, 210};
+constexpr Rgba kLine      = {92, 108, 214, 255};
+constexpr Rgba kLineDim   = {126, 142, 255, 74};
+constexpr Rgba kAccent    = {184, 255, 60, 255};    // #b8ff3c
+constexpr Rgba kIce       = {190, 200, 255, 255};
+constexpr Rgba kText      = {226, 230, 255, 255};
+constexpr Rgba kRowText   = {208, 214, 246, 255};
+constexpr Rgba kNoteText  = {178, 186, 226, 255};
+constexpr Rgba kMute      = {144, 152, 200, 255};
+constexpr Rgba kBad       = {255, 96, 72, 255};
+constexpr Rgba kBadText   = {255, 206, 192, 255};
+constexpr Rgba kAmber     = {244, 210, 122, 255};
+constexpr Rgba kWell      = {5, 7, 24, 215};
+constexpr Rgba kWhite     = {244, 246, 251, 255};   // #f4f6fb
+constexpr Rgba kGlyphBg   = {20, 25, 66, 255};
+constexpr Rgba kGlyphLip  = {54, 66, 150, 255};
+
+constexpr Rgba WithAlpha(Rgba c, u8 a) { return {c.r, c.g, c.b, a}; }
+
+inline u32 PackBgra(u8 r, u8 g, u8 b) {
+    return 0xFF000000u | (u32(r) << 16) | (u32(g) << 8) | u32(b);
+}
+
+inline std::string ToUpper(const std::string& s) {
+    std::string out;
+    out.reserve(s.size());
+    for (unsigned char c : s) out.push_back(char(std::toupper(c)));
+    return out;
+}
+
+struct RectF {
+    float x = 0, y = 0, w = 0, h = 0;
+    bool Contains(float px, float py) const { return px >= x && py >= y && px < x + w && py < y + h; }
+};
+
+// ------------------------------------------------------------------ 2D software canvas
+
+struct Canvas {
+    int w = 0, h = 0;
+    std::vector<u32>* pixels = nullptr;
+
+    static inline u32 BlendPixel(u32 dst, u8 r, u8 g, u8 b, u8 a) {
+        if (a == 255) return PackBgra(r, g, b);
+        const u32 dr = (dst >> 16) & 0xFFu;
+        const u32 dg = (dst >> 8) & 0xFFu;
+        const u32 db = dst & 0xFFu;
+        const u32 inv = 255u - u32(a);
+        const u8 or_ = u8((dr * inv + u32(r) * u32(a) + 127u) / 255u);
+        const u8 og = u8((dg * inv + u32(g) * u32(a) + 127u) / 255u);
+        const u8 ob = u8((db * inv + u32(b) * u32(a) + 127u) / 255u);
+        return PackBgra(or_, og, ob);
+    }
+
+    void Blend(int x, int y, u8 r, u8 g, u8 b, u8 a) {
+        if (x < 0 || y < 0 || x >= w || y >= h || a == 0) return;
+        u32& dst = (*pixels)[std::size_t(y) * std::size_t(w) + std::size_t(x)];
+        dst = BlendPixel(dst, r, g, b, a);
+    }
+
+    void Blend(int x, int y, Rgba c) { Blend(x, y, c.r, c.g, c.b, c.a); }
+
+    void FillRect(int x0, int y0, int rw, int rh, Rgba c) {
+        if (c.a == 0 || rw <= 0 || rh <= 0) return;
+        const int x1 = std::min(w, x0 + rw);
+        const int y1 = std::min(h, y0 + rh);
+        x0 = std::max(0, x0);
+        y0 = std::max(0, y0);
+        if (x0 >= x1 || y0 >= y1) return;
+        u32* base = pixels->data();
+        if (c.a == 255) {
+            const u32 solid = PackBgra(c.r, c.g, c.b);
+            for (int y = y0; y < y1; ++y) {
+                std::fill_n(base + std::size_t(y) * std::size_t(w) + std::size_t(x0), std::size_t(x1 - x0), solid);
+            }
+            return;
+        }
+        for (int y = y0; y < y1; ++y) {
+            u32* row = base + std::size_t(y) * std::size_t(w);
+            for (int x = x0; x < x1; ++x) row[x] = BlendPixel(row[x], c.r, c.g, c.b, c.a);
+        }
+    }
+
+    void StrokeRect(int x0, int y0, int rw, int rh, Rgba c, int thickness = 1) {
+        if (rw <= 0 || rh <= 0) return;
+        FillRect(x0, y0, rw, thickness, c);
+        FillRect(x0, y0 + rh - thickness, rw, thickness, c);
+        FillRect(x0, y0 + thickness, thickness, std::max(0, rh - 2 * thickness), c);
+        FillRect(x0 + rw - thickness, y0 + thickness, thickness, std::max(0, rh - 2 * thickness), c);
+    }
+
+    // Scanline-bounded distance-based anti-aliased line segment (fast even for long diagonals).
+    void DrawLineAA(float x0, float y0, float x1, float y1, Rgba c, float thickness = 1.0f) {
+        if (c.a == 0) return;
+        const float dx = x1 - x0, dy = y1 - y0;
+        const float len2 = dx * dx + dy * dy;
+        if (len2 < 1e-4f) return;
+        const float half = thickness * 0.5f;
+        const float outer = half + 0.5f;
+        const float outer2 = outer * outer;
+        const float pad = half + 1.25f;
+        const int bx0 = std::max(0, int(std::floor(std::min(x0, x1) - pad)));
+        const int bx1 = std::min(w - 1, int(std::ceil(std::max(x0, x1) + pad)));
+        const int min_y = std::max(0, int(std::floor(std::min(y0, y1) - pad)));
+        const int max_y = std::min(h - 1, int(std::ceil(std::max(y0, y1) + pad)));
+        if (bx0 > bx1 || min_y > max_y) return;
+
+        const float inv_len2 = 1.0f / len2;
+        const float abs_dy = std::fabs(dy);
+        const bool narrow_x = abs_dy > 1e-2f;
+        const float inv_dy = narrow_x ? (dx / dy) : 0.0f;
+        const float x_span = narrow_x ? pad * (std::sqrt(len2) / abs_dy) + pad : 0.0f;
+        u32* base = pixels->data();
+
+        for (int y = min_y; y <= max_y; ++y) {
+            const float py = float(y) + 0.5f;
+            int rx0 = bx0, rx1 = bx1;
+            if (narrow_x) {
+                const float xc = x0 + (py - y0) * inv_dy;
+                rx0 = std::max(bx0, int(std::floor(xc - x_span)));
+                rx1 = std::min(bx1, int(std::ceil(xc + x_span)));
+                if (rx0 > rx1) continue;
+            }
+            u32* row = base + std::size_t(y) * std::size_t(w);
+            const float py_y0 = py - y0;
+            const float py_term = py_y0 * dy;
+            for (int x = rx0; x <= rx1; ++x) {
+                const float px = float(x) + 0.5f;
+                const float t = std::clamp(((px - x0) * dx + py_term) * inv_len2, 0.0f, 1.0f);
+                const float ddx = px - (x0 + t * dx);
+                const float ddy = py - (y0 + t * dy);
+                const float dist2 = ddx * ddx + ddy * ddy;
+                if (dist2 >= outer2) continue;
+                const float cov = std::min(1.0f, outer - std::sqrt(dist2));
+                const u8 a = u8(float(c.a) * cov + 0.5f);
+                if (a > 0) row[x] = BlendPixel(row[x], c.r, c.g, c.b, a);
+            }
+        }
+    }
+
+    struct Pt {
+        float x, y;
+    };
+
+    void FillPolygon(const Pt* pts, int n, Rgba c, const Rgba* grad_right = nullptr, float gx0 = 0.0f,
+                     float gx1 = 1.0f) {
+        if (n < 3) return;
+        float min_y = pts[0].y, max_y = pts[0].y;
+        for (int i = 1; i < n; ++i) {
+            min_y = std::min(min_y, pts[i].y);
+            max_y = std::max(max_y, pts[i].y);
+        }
+        const int iy0 = std::max(0, int(std::floor(min_y)));
+        const int iy1 = std::min(h - 1, int(std::ceil(max_y)));
+        if (iy0 > iy1) return;
+        std::vector<float> xs;
+        xs.reserve(std::size_t(n));
+        u32* base = pixels->data();
+        const float inv_gw = 1.0f / std::max(1.0f, gx1 - gx0);
+        for (int y = iy0; y <= iy1; ++y) {
+            const float sy = float(y) + 0.5f;
+            xs.clear();
+            for (int i = 0; i < n; ++i) {
+                const Pt& a = pts[i];
+                const Pt& b = pts[(i + 1) % n];
+                if ((a.y <= sy && b.y > sy) || (b.y <= sy && a.y > sy)) {
+                    const float t = (sy - a.y) / (b.y - a.y);
+                    xs.push_back(a.x + t * (b.x - a.x));
+                }
+            }
+            std::sort(xs.begin(), xs.end());
+            u32* row = base + std::size_t(y) * std::size_t(w);
+            for (std::size_t k = 0; k + 1 < xs.size(); k += 2) {
+                const float fx0 = xs[k], fx1 = xs[k + 1];
+                const int ix0 = std::max(0, int(std::floor(fx0)));
+                const int ix1 = std::min(w - 1, int(std::ceil(fx1)));
+                if (ix0 > ix1) continue;
+                if (!grad_right) {
+                    if (c.a == 0) continue;
+                    const int mid0 = std::max(ix0, int(std::ceil(fx0)));
+                    const int mid1 = std::min(ix1 + 1, int(std::floor(fx1)));
+                    for (int x = ix0; x < std::min(mid0, ix1 + 1); ++x) {
+                        const float cov = std::clamp(std::min(fx1, float(x) + 1.0f) - std::max(fx0, float(x)), 0.0f, 1.0f);
+                        const u8 a = u8(float(c.a) * cov + 0.5f);
+                        if (a > 0) row[x] = BlendPixel(row[x], c.r, c.g, c.b, a);
+                    }
+                    if (mid0 < mid1) {
+                        if (c.a == 255) {
+                            std::fill_n(row + mid0, std::size_t(mid1 - mid0), PackBgra(c.r, c.g, c.b));
+                        } else {
+                            for (int x = mid0; x < mid1; ++x) row[x] = BlendPixel(row[x], c.r, c.g, c.b, c.a);
+                        }
+                    }
+                    for (int x = std::max(mid1, ix0); x <= ix1; ++x) {
+                        const float cov = std::clamp(std::min(fx1, float(x) + 1.0f) - std::max(fx0, float(x)), 0.0f, 1.0f);
+                        const u8 a = u8(float(c.a) * cov + 0.5f);
+                        if (a > 0) row[x] = BlendPixel(row[x], c.r, c.g, c.b, a);
+                    }
+                } else {
+                    for (int x = ix0; x <= ix1; ++x) {
+                        const float left = std::max(fx0, float(x));
+                        const float right = std::min(fx1, float(x) + 1.0f);
+                        const float cov = std::clamp(right - left, 0.0f, 1.0f);
+                        if (cov <= 0.0f) continue;
+                        const float gt = std::clamp((float(x) - gx0) * inv_gw, 0.0f, 1.0f);
+                        const u8 r = u8(c.r + (grad_right->r - c.r) * gt + 0.5f);
+                        const u8 g = u8(c.g + (grad_right->g - c.g) * gt + 0.5f);
+                        const u8 b = u8(c.b + (grad_right->b - c.b) * gt + 0.5f);
+                        const u8 ca = u8(c.a + (grad_right->a - c.a) * gt + 0.5f);
+                        const u8 a = u8(float(ca) * cov + 0.5f);
+                        if (a > 0) row[x] = BlendPixel(row[x], r, g, b, a);
+                    }
+                }
+            }
+        }
+    }
+
+    void StrokePolygon(const Pt* pts, int n, Rgba c, float thickness = 1.0f) {
+        for (int i = 0; i < n; ++i) {
+            const Pt& a = pts[i];
+            const Pt& b = pts[(i + 1) % n];
+            DrawLineAA(a.x, a.y, b.x, b.y, c, thickness);
+        }
+    }
+
+    void FillCircleAA(float cx, float cy, float radius, Rgba c) {
+        if (c.a == 0) return;
+        const int x0 = std::max(0, int(std::floor(cx - radius - 1.0f)));
+        const int x1 = std::min(w - 1, int(std::ceil(cx + radius + 1.0f)));
+        const int y0 = std::max(0, int(std::floor(cy - radius - 1.0f)));
+        const int y1 = std::min(h - 1, int(std::ceil(cy + radius + 1.0f)));
+        const float outer = radius + 0.5f;
+        const float outer2 = outer * outer;
+        const float inner = std::max(0.0f, radius - 0.5f);
+        const float inner2 = inner * inner;
+        u32* base = pixels->data();
+        for (int y = y0; y <= y1; ++y) {
+            const float dy = float(y) + 0.5f - cy;
+            const float dy2 = dy * dy;
+            u32* row = base + std::size_t(y) * std::size_t(w);
+            for (int x = x0; x <= x1; ++x) {
+                const float dx = float(x) + 0.5f - cx;
+                const float d2 = dx * dx + dy2;
+                if (d2 >= outer2) continue;
+                if (d2 <= inner2) {
+                    row[x] = BlendPixel(row[x], c.r, c.g, c.b, c.a);
+                } else {
+                    const float cov = std::clamp(outer - std::sqrt(d2), 0.0f, 1.0f);
+                    const u8 a = u8(float(c.a) * cov + 0.5f);
+                    if (a > 0) row[x] = BlendPixel(row[x], c.r, c.g, c.b, a);
+                }
+            }
+        }
+    }
+
+    void StrokeCircleAA(float cx, float cy, float radius, Rgba c, float thickness = 1.5f) {
+        if (c.a == 0) return;
+        const float half = thickness * 0.5f;
+        const float outer = radius + half + 0.5f;
+        const float inner = std::max(0.0f, radius - half - 0.5f);
+        const float outer2 = outer * outer;
+        const float inner2 = inner * inner;
+        const int x0 = std::max(0, int(std::floor(cx - outer - 1.0f)));
+        const int x1 = std::min(w - 1, int(std::ceil(cx + outer + 1.0f)));
+        const int y0 = std::max(0, int(std::floor(cy - outer - 1.0f)));
+        const int y1 = std::min(h - 1, int(std::ceil(cy + outer + 1.0f)));
+        u32* base = pixels->data();
+        for (int y = y0; y <= y1; ++y) {
+            const float dy = float(y) + 0.5f - cy;
+            const float dy2 = dy * dy;
+            u32* row = base + std::size_t(y) * std::size_t(w);
+            for (int x = x0; x <= x1; ++x) {
+                const float dx = float(x) + 0.5f - cx;
+                const float d2 = dx * dx + dy2;
+                if (d2 >= outer2 || d2 <= inner2) continue;
+                const float d = std::fabs(std::sqrt(d2) - radius);
+                const float cov = std::clamp(half + 0.5f - d, 0.0f, 1.0f);
+                const u8 a = u8(float(c.a) * cov + 0.5f);
+                if (a > 0) row[x] = BlendPixel(row[x], c.r, c.g, c.b, a);
+            }
+        }
+    }
+
+    void DrawChamferPanel(float x, float y, float pw, float ph, float cut, Rgba fill, Rgba border,
+                          bool top_left_accent = true, float scale = 1.0f) {
+        const Pt poly[6] = {
+            {x + cut, y},
+            {x + pw, y},
+            {x + pw, y + ph - cut},
+            {x + pw - cut, y + ph},
+            {x, y + ph},
+            {x, y + cut},
+        };
+        FillPolygon(poly, 6, fill);
+        StrokePolygon(poly, 6, border, std::max(1.0f, 1.15f * scale));
+        if (top_left_accent) {
+            const float arm = cut * 1.15f;
+            const float accent_thick = std::max(1.5f, 2.0f * scale);
+            DrawLineAA(x + cut, y, x + cut + arm, y, kIce, accent_thick);
+            DrawLineAA(x, y + cut, x + cut, y, kIce, accent_thick);
+            DrawLineAA(x, y + cut, x, y + cut + arm, kIce, accent_thick);
+        }
+    }
+
+    // A menu row, with its bottom right corner cut.
+    void DrawMenuCutBox(float x, float y, float bw, float bh, float cut, Rgba fill_l, Rgba fill_r, Rgba border,
+                        float border_thick = 1.1f) {
+        const Pt poly[5] = {
+            {x, y},
+            {x + bw, y},
+            {x + bw, y + bh - cut},
+            {x + bw - cut, y + bh},
+            {x, y + bh},
+        };
+        FillPolygon(poly, 5, fill_l, &fill_r, x, x + bw);
+        StrokePolygon(poly, 5, border, border_thick);
+    }
+
+    void DrawSlantBox(float x, float y, float bw, float bh, float slant, Rgba fill, Rgba border,
+                      float border_thick = 1.1f, const Rgba* grad_right = nullptr) {
+        const Pt poly[4] = {
+            {x + slant, y},
+            {x + bw, y},
+            {x + bw - slant, y + bh},
+            {x, y + bh},
+        };
+        FillPolygon(poly, 4, fill, grad_right, x, x + bw);
+        StrokePolygon(poly, 4, border, border_thick);
+    }
+
+    void DrawRightSlantBox(float x, float y, float bw, float bh, float slant, Rgba fill_l, Rgba fill_r, Rgba border,
+                           float border_thick = 1.1f) {
+        const Pt poly[4] = {
+            {x, y},
+            {x + bw, y},
+            {x + bw - slant, y + bh},
+            {x, y + bh},
+        };
+        FillPolygon(poly, 4, fill_l, &fill_r, x, x + bw);
+        StrokePolygon(poly, 4, border, border_thick);
+    }
+
+    // Fast 1:1 RGBA alpha-blended sprite blit (for pre-scaled brand art).
+    void BlitRgba1To1(int dx, int dy, const u8* src, int sw, int sh) {
+        if (!src || sw <= 0 || sh <= 0) return;
+        const int x0 = std::max(0, dx);
+        const int y0 = std::max(0, dy);
+        const int x1 = std::min(w, dx + sw);
+        const int y1 = std::min(h, dy + sh);
+        if (x0 >= x1 || y0 >= y1) return;
+        u32* base = pixels->data();
+        for (int y = y0; y < y1; ++y) {
+            const u8* srow = src + std::size_t(y - dy) * std::size_t(sw) * 4u + std::size_t(x0 - dx) * 4u;
+            u32* drow = base + std::size_t(y) * std::size_t(w) + std::size_t(x0);
+            const int count = x1 - x0;
+            for (int i = 0; i < count; ++i) {
+                const u8 a = srow[3];
+                if (a != 0) drow[i] = BlendPixel(drow[i], srow[0], srow[1], srow[2], a);
+                srow += 4;
+            }
+        }
+    }
+};
+
+// ------------------------------------------------------------------ Fonts (affogato_ui.cpp)
+
+enum FontId : int { kOrbitron700 = 0, kOrbitron900 = 1, kRajdhani600 = 2, kRajdhani700 = 3, kFontCount = 4 };
+
+float MeasureText(FontId id, int px_size, float letter_spacing, const std::string& text);
+std::string TruncateText(FontId id, int px_size, float letter_spacing, const std::string& text, float max_w);
+void VerticalMetrics(FontId id, int px_size, float* ascent, float* descent);
+void DrawText(Canvas& cv, FontId id, int px_size, float letter_spacing, const std::string& text, float x,
+              float baseline_y, Rgba color, float max_w = -1.0f);
+void DrawTextCenteredV(Canvas& cv, FontId id, int px_size, float letter_spacing, const std::string& text, float x,
+                       float y0, float bh, Rgba color, float max_w = -1.0f);
+void DrawTextCentered(Canvas& cv, FontId id, int px_size, float letter_spacing, const std::string& text, float x0,
+                      float y0, float bw, float bh, Rgba color);
+
+// ------------------------------------------------------------------ Backdrop, tunnel & chrome (affogato_ui.cpp)
+
+/* Cached radial gradient + scanlines + vignette + perspective rays (the moving hex
+   rings drawn on top each frame by DrawTunnelRings). */
+const std::vector<u32>& GetSpaceBackdrop(int w, int h);
+/* The 14 receding hexagonal tunnel rings at animation phase `phase` in [0, 1). */
+void DrawTunnelRings(Canvas& cv, float phase);
+void DrawHeaderStrip(Canvas& cv, const std::string& title, const std::string& crumb_bold, float s);
+void DrawBand(Canvas& cv, const RectF& band, const std::string& text, bool bad, float s);
+/* What each button does, at the right of `foot`, with the marks of the controller or keyboard in use.
+   Returns where each one was drawn, for the mouse. */
+enum class PromptStyle { kPlayStation, kXbox, kKeyboard };
+enum class PromptAction { kSelect, kBack, kBrowse };
+struct PromptHint {
+    PromptAction action;
+    const char* label;
+};
+std::vector<RectF> DrawPromptHints(Canvas& cv, const RectF& foot, const std::vector<PromptHint>& hints,
+                                   PromptStyle style, float s);
+/* Saves BGRA pixels as a BMP, for DumpLauncher. */
+bool WriteBmp(const std::string& path, const std::vector<u32>& pixels, u32 w, u32 h);
+
+}  // namespace open_sky::ui
