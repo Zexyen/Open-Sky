@@ -39,8 +39,12 @@ void Activate(const Game& game, const std::string& data);
 /* The launcher, inside the game's window: true once it has activated a game and set its disc. */
 bool RunLauncher(ps2host::LauncherContext* context);
 
-/* Draws the launcher's screens into `folder` without a window, for boot_test.py. */
+/* Puts the F9 settings panel in place of the engine's. */
+void AddSettingsPanel();
+
+/* These draw the launcher's screens and the panel's tabs into `folder` without a window, for boot_test.py. */
 bool DumpLauncher(const std::string& folder, const std::string& data, const std::string& program);
+bool DumpSettingsPanel(const std::string& folder);
 
 /* Skips a function the host already does the job of. */
 void Skip(u32 address, const char* why);

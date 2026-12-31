@@ -146,8 +146,8 @@ public:
     bool Run() {
         ps2host::BeginLauncherWindow("Open Sky \xc2\xb7 Affogato Launcher", float(kDesignW) / kDesignH);
         SetWindowIcon();
-        Buttons before = ReadButtons();     // whatever's held as it opens isn't a press
-        std::array<Clock::time_point, kButtonCount> repeat_at{};
+        ui::Presses<kButtonCount> presses;
+        presses.before = ReadButtons();     // whatever's held as it opens isn't a press
         const Clock::time_point opened = Clock::now();
         std::vector<u32> frame;
         while (!done_) {
@@ -155,16 +155,7 @@ public:
             if (!ps2host::PumpLauncherWindow()) break;
             Poll();
 
-            const Buttons held = ReadButtons();
-            Buttons pressed{}, repeated{};
-            for (int i = 0; i < kButtonCount; ++i) {
-                pressed[i] = held[i] && !before[i];
-                if (held[i] && (pressed[i] || (repeat_at[i] != Clock::time_point{} && now >= repeat_at[i]))) {
-                    repeated[i] = true;
-                    repeat_at[i] = now + std::chrono::milliseconds(pressed[i] ? 340 : 95);
-                }
-            }
-            before = held;
+            presses.Update(ReadButtons());
 
             u32 window_w = kDesignW, window_h = kDesignH;
             ps2host::WindowPixelSize(&window_w, &window_h);
@@ -177,7 +168,7 @@ public:
                             (mouse.py - (float(window_h) - kDesignH * shown) * 0.5f) / shown, mouse.moved,
                             (mouse.pressed & 1u) != 0);
             }
-            HandleButtons(pressed, repeated);
+            HandleButtons(presses.pressed, presses.repeated);
 
             const float scale = std::clamp(shown, 0.5f, 3.0f);
             const int w = int(std::lround(kDesignW * scale)), h = int(std::lround(kDesignH * scale));
@@ -300,8 +291,7 @@ private:
         for (int i = 0; i < kButtonCount; ++i) {
             if (!on_pad[i]) continue;
             held[i] = true;
-            // shortcut: any other pad gets PlayStation marks, as the games show those anyway, until they have their own prompts
-            style_ = pad.family == ps2host::ControllerFamily::kXbox ? ui::PromptStyle::kXbox : ui::PromptStyle::kPlayStation;
+            style_ = ui::PadStyle(pad);
         }
         return held;
     }
