@@ -30,6 +30,7 @@ This is a base to build on, not something to play yet:
 - *Nexus* can't change discs while it's running. Close it and start the other
   disc from the launcher.
 - Only Linux builds have been tested.
+- Split screen hasn't been tested in a picture that isn't 4:3.
 
 What's known about the games is in [docs/FINDINGS.md](docs/FINDINGS.md).
 
@@ -73,7 +74,7 @@ where they are. For a disc that's somewhere else, go to **ASSEMBLY** and press
 **BROWSE**. Then pick a game, and it starts in the same window. You can use a
 keyboard, a mouse or a controller.
 
-F9 (or L3 and R3 together) opens the PC settings over the running game: resolution,
+F9 (or L3 and R3 together) opens the PC settings over the running game: resolution, aspect ratio,
 fullscreen, V-sync, HDR, anti-aliasing, volume and the keyboard's keys. Changes apply
 right away and are saved, and an amber dot marks anything that isn't at its default.
 The game doesn't pause, but it gets no input while the panel is open.
@@ -81,6 +82,20 @@ The game doesn't pause, but it gets no input while the panel is open.
 **Resolution** goes up to 6 times the PS2's. Missions are drawn at 512x224 a field, so
 they need a higher setting than the menus do: 4x (2048x896) is a good start on a 1080p
 screen. Movies and the games' own 2D art stay as sharp as they are on the disc.
+
+**Aspect ratio** has the usual shapes and one that fills the window. For any other,
+from 1:2 to 5:1, put it in `~/.local/share/open-sky/pc_settings.ini` while the game
+isn't running:
+
+```ini
+aspect=2.35:1
+```
+
+A wider picture shows more of the world to the sides, and a narrower one more of it
+above and below. Menus keep their shape in the middle, movies are shown at 4:3, and
+the mission HUD goes to the sides. F10 moves the HUD's parts if you'd rather have them
+somewhere else. In a wide picture the menus' text gets few pixels at 1x, so raise the
+resolution too.
 
 To skip the launcher, name the disc, which decides which game runs:
 
@@ -103,7 +118,7 @@ python3 scripts/build_open_sky.py run aclr -- --window --gpu --memcard build/mem
 ```text
 engine/     ps2-port-engine (submodule)
 games/      each game's configuration, and its menu and mission overlays
-port/       the entry point, the launcher, the settings panel and each game's overrides
+port/       the entry point, the launcher, the settings panel, widescreen and each game's overrides
 scripts/    build_open_sky.py, and boot_test.py to check all three still run
 docs/       what's known about the discs and the code, and the logos
 ```
