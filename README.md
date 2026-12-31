@@ -101,3 +101,14 @@ docs/       what's known about the discs and the code, and the logos
 
 The launcher's fonts, Orbitron and Rajdhani, are under the SIL Open Font License
 (`port/fonts/OFL-*.txt`).
+
+## Brand
+
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="docs/brand/logo/open-sky-mark-light.svg">
+  <img src="docs/brand/logo/open-sky-mark.svg" alt="Open Sky logomark" width="96">
+</picture>
+
+The O of the logo is a setting sun, and on its own it's the logomark. The logo and
+logomark are in [docs/brand/logo](docs/brand/logo/), and the app icon is in
+[docs/brand/icon](docs/brand/icon/).
