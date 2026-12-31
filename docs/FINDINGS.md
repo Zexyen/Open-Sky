@@ -64,8 +64,6 @@ that goes through GS memory brings it back to 1x:
 The engine keeps the scaled picture through all of these. `boot_test.py` plays at 4x and
 checks that the scene, not just the HUD, was shown at 4x.
 
-The noise next to "Agetec" on Last Raven's title screen is there at 1x too.
-
 ## Movies
 
 The players read their `.PSS` files with `sceCdStRead` (N-command 9), not
