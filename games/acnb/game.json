@@ -1,7 +1,7 @@
 {
   "name": "Armored Core: Nine Breaker (SLUS-21200)",
   "title": "Armored Core: Nine Breaker",
-  "version": "0.1",
+  "version": "0.2",
   "iso": "../../Armored Core - Nine Breaker (USA).chd",
   "executable": "SLUS_212.00",
   "executable_sha256": "cf12c80740970154c4ad57e1af11b2b06c006551ccb534074036ab2f6d7a70dd",
