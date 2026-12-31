@@ -2,6 +2,7 @@
 
 #include <cstddef>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "ps2host/host.h"
@@ -48,6 +49,33 @@ bool DumpSettingsPanel(const std::string& folder);
 
 /* Skips a function the host already does the job of. */
 void Skip(u32 address, const char* why);
+
+/* How a function's 2D goes into a picture that isn't 4:3. */
+enum class Draw {
+    kPage,      // kept 4:3 in the middle, like everything without a scope
+    kHud,       // kept 4:3 at the side of the picture it's closest to
+    kMarker,    // on a point of the 3D, and kept 4:3 around it
+    kFull,      // stretched over the whole picture
+};
+
+/* Where the camera and the 2D are in a game's code, 0 for what it doesn't have. */
+struct Widescreen {
+    u32 view_screen;            // sceVu0ViewScreenMatrix
+    u32 views;                  // how many the screen is split in
+    // Nexus and Nine Breaker's camera, and what it leaves out
+    u32 update_view, view_screen_matrix, clip_screen_matrix;
+    u32 begin_view;             // DF_VP_MakeDL
+    u32 cull;                   // sin, cos and angle of what the camera sees, ten floats
+    u32 cull_camera;            // points to that camera
+    // Last Raven's
+    u32 cull_planes;
+    u32 list;                   // points to the display list the 2D goes in
+    u32 screen_point, screen_point_ex;      // DF_CALC_ScreenPoint, DF_CALC_ScreenPointEx
+    u32 movie;                  // mpg_PlayPss
+    u32 hud;                    // draws the mission HUD
+    std::vector<std::pair<u32, Draw>> scopes;
+};
+void RegisterWidescreen(const Widescreen& game, const ps2host::FunctionEntry* functions, std::size_t count);
 
 /* Sound: the driver modules on the disc, in the engine's IOP interpreter. */
 void RunSoundModules();

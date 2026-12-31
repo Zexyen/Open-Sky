@@ -3,15 +3,18 @@
 the mission was shown at that resolution.
 Also checks that the launcher finds the discs, and that the launcher and the settings panel can be drawn.
 
+It does it at 4:3 and at 16:9, where the middle of the picture has to be the 4:3 one.
+
     python3 scripts/boot_test.py [acnx acnb aclr]
 
 The button presses are games/<game>/port/runs/ac_test.args. Pictures, sound and logs go to build/boot_test/<game>,
-and the screens of the launcher and the settings panel to build/boot_test/launcher.
+and to <game>-wide, and the screens of the launcher and the settings panel to build/boot_test/launcher.
 """
 
 import array
 import os
 import re
+import struct
 import subprocess
 import sys
 import tempfile
@@ -48,13 +51,13 @@ def loudest(path) -> int:
     return max(max(samples, default=0), -min(samples, default=0))
 
 
-def scaled(folder: Path) -> bool:
+def scaled(run: Path) -> bool:
     """Whether the mission in a capture was drawn at SCALE all the way to the screen.
 
     A picture blown up from 1x only changes every SCALE rows, and one drawn at 4x changes as much on each of them. This
     looks at a strip of floor on the left, as the HUD can be sharp over a scene that isn't.
     """
-    capture = next(folder.rglob("screen.bmp"), None)
+    capture = next(run.rglob("screen.bmp"), None)
     if not capture:
         return False
     bmp = capture.read_bytes()
@@ -67,14 +70,54 @@ def scaled(folder: Path) -> bool:
     return min(change) > max(change) / 2
 
 
-def start(game: str, card: str):
-    out = BUILD / "boot_test" / game
+def folder(game: str, aspect: str) -> Path:
+    return BUILD / "boot_test" / (game if aspect == "4:3" else f"{game}-wide")
+
+
+def picture(path) -> tuple[int, int, bytes]:
+    """A frame's width, height and pixels, four bytes each."""
+    data = path.read_bytes()
+    width, height = struct.unpack_from("<ii", data, 18)
+    return width, abs(height), data[54:]
+
+
+def difference(narrow, wide, squeeze: float) -> float:
+    """How far a wide frame's middle, `squeeze` of its width, is from the 4:3 frame, out of 255."""
+    width, height, a = narrow
+    b = wide[2]
+    total = count = 0
+    for y in range(4, height, 8):
+        for x in range(4, width, 8):
+            i, j = (y * width + x) * 4, (y * width + int(width / 2 + (x - width / 2) * squeeze)) * 4
+            total += sum(abs(a[i + c] - b[j + c]) for c in range(3))
+            count += 3
+    return total / count
+
+
+def keeps_its_shape(game: str) -> bool:
+    """Whether the 16:9 frames have the 4:3 ones in their middle. Films are the same in both, as the window does those."""
+    squeezed = stretched = 0.0
+    for path in sorted(folder(game, "4:3").glob("frame_*.bmp")):
+        other = folder(game, "16:9") / path.name
+        if not other.is_file() or other.read_bytes() == path.read_bytes():
+            continue
+        narrow, wide = picture(path), picture(other)
+        squeezed += difference(narrow, wide, 0.75)
+        stretched += difference(narrow, wide, 1.0)
+    return 0 < squeezed < stretched / 2
+
+
+def start(game: str, card: str, aspect: str):
+    out = folder(game, aspect)
     out.mkdir(parents=True, exist_ok=True)
+    for old in out.glob("frame_*.bmp"):
+        old.unlink()
     presses = (ROOT / "games" / game / "port" / "runs" / "ac_test.args").read_text(encoding="utf-8").split()
     log = open(out / "log.txt", "w+", encoding="utf-8", errors="replace")
     # An empty memory card every time, as a save would change what the title menu offers. The capture goes beside it.
     return log, subprocess.Popen(
-        [str(BUILD / "open-sky"), "--disc", str(disc(game)), "--virtual-time", "--gpu", "--memcard", f"{card}/{game}/memcard",
+        [str(BUILD / "open-sky"), "--disc", str(disc(game)), "--virtual-time", "--gpu", "--memcard", f"{card}/{out.name}/memcard",
+         "--setting", f"aspect={aspect}",
          "--watch", LOAD_OVERLAY[game], "--frames", str(out), "--frames-from", "4400", "--timeout", "240",
          "--audio-wav", str(out / "sound.wav"), "--setting", f"resolution={SCALE}x",
          "--discover", str(ROOT / "games" / game / "build" / "discovered.txt"), *presses],
@@ -105,16 +148,18 @@ def main() -> int:
     print(f"launcher: {'; '.join(wrong) or 'ok'}")
     failed = int(bool(wrong))
     with tempfile.TemporaryDirectory() as card:
-        runs = {game: start(game, card) for game in games}
-        for game, (log, process) in runs.items():
+        runs = {(game, aspect): start(game, card, aspect) for game in games for aspect in ("4:3", "16:9")}
+        for (game, aspect), (log, process) in runs.items():
             process.wait()
             log.seek(0)
             wrong = problems(log.read(), LOAD_OVERLAY[game])
-            if loudest(BUILD / "boot_test" / game / "sound.wav") < 1000:
+            if aspect == "4:3" and loudest(BUILD / "boot_test" / game / "sound.wav") < 1000:
                 wrong.append("no sound")
-            if not scaled(Path(card) / game):
+            if not scaled(Path(card) / folder(game, aspect).name):
                 wrong.append(f"the mission wasn't shown at {SCALE}x")
-            print(f"{game}: {'; '.join(wrong) or 'ok'}")
+            if aspect != "4:3" and not keeps_its_shape(game):
+                wrong.append("the middle isn't the 4:3 picture")
+            print(f"{game} {aspect}: {'; '.join(wrong) or 'ok'}")
             failed += bool(wrong)
     return failed
 

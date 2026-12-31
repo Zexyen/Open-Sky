@@ -4,11 +4,27 @@ OPEN_SKY_TABLES(aclr)
 
 namespace open_sky {
 
+static const Widescreen kWidescreen = {
+    .view_screen = 0x0012C828u, .views = 0x002DEF28u,
+    .cull_planes = 0x00174A00u,
+    .list = 0x002B815Cu,
+    .screen_point_ex = 0x0017B480u,
+    .movie = 0x00149110u,
+    .hud = 0x00246640u,
+    .scopes = {
+        {0x00248900u, Draw::kMarker},       // draw_wep_lock
+        {0x00248530u, Draw::kMarker},       // draw_mis_seeker
+        {0x0024C8C0u, Draw::kMarker},       // __MAPST_DrawStringEx
+        {0x001C4510u, Draw::kMarker},       // DF_AMAP_DrawString
+    },
+};
+
 static void Overrides() {
     // the host already provides these kernel services, and the patches would replace them
     Skip(0x0011C330u, "_InitAlarm kernel patch");
     Skip(0x0011B4A8u, "kernel 0x80075000 patch");
     RunSoundModules();
+    RegisterWidescreen(kWidescreen, open_sky_aclr::kGuestFunctions, open_sky_aclr::kGuestFunctionCount);
 }
 
 const Game kLastRaven = {"Armored Core: Last Raven", "LAST RAVEN", "SLUS_213.38",

@@ -4,11 +4,29 @@ OPEN_SKY_TABLES(acnb)
 
 namespace open_sky {
 
+static const Widescreen kWidescreen = {
+    .view_screen = 0x00139F48u, .views = 0x0027C7E0u,
+    .update_view = 0x001724B0u, .view_screen_matrix = 0x002BA800u, .clip_screen_matrix = 0x002B6800u,
+    .begin_view = 0x001AEC30u, .cull = 0x0027C7F8u, .cull_camera = 0x0027C7B4u,
+    .screen_point = 0x0019E4E0u, .screen_point_ex = 0x0019E560u,
+    .movie = 0x0010ABD0u,
+    .hud = 0x002478A0u,             // DF_ACST2_DrawStat
+    .scopes = {
+        {0x00249850u, Draw::kMarker},       // draw_wep_lock
+        {0x00249480u, Draw::kMarker},       // draw_mis_seeker
+        {0x0024D530u, Draw::kMarker},       // __MAPST_DrawStringEx
+        {0x001DAB50u, Draw::kMarker},       // DF_AMAP_DrawString
+        {0x0020A510u, Draw::kMarker},       // DF_EFF_DrawLightEffectZ
+        {0x0020A760u, Draw::kMarker},       // DF_EFF_DrawLensFlare
+    },
+};
+
 static void Overrides() {
     // the host already provides these kernel services, and the patches would replace them
     Skip(0x00129E30u, "_InitAlarm kernel patch");
     Skip(0x00128FA8u, "kernel 0x80075000 patch");
     RunSoundModules();
+    RegisterWidescreen(kWidescreen, open_sky_acnb::kGuestFunctions, open_sky_acnb::kGuestFunctionCount);
 }
 
 const Game kNineBreaker = {"Armored Core: Nine Breaker", "NINE BREAKER", "SLUS_212.00",

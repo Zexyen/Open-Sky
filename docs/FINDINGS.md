@@ -73,6 +73,34 @@ The players read their `.PSS` files with `sceCdStRead` (N-command 9), not
 (`sceSdBlockTrans` mode `0x13`). Nexus's movies carry a second, surround track.
 Cross skips a movie in Nexus and Nine Breaker, and Start in Last Raven.
 
+## Picture shape
+
+`port/widescreen.cpp` does it for all three, from the engine's `aspect` setting,
+with each game's addresses in `port/<game>.cpp`. At 4:3 the frames are the same
+bytes as without it.
+
+- Menus are drawn at 640x448 and missions at 512x224, and both are centred on the
+  GS's (2048, 2048). So are the views of a split screen, which have their own
+  `XYOFFSET`. Offscreen targets have others.
+- `sceVu0ViewScreenMatrix` makes every camera but one: Nexus and Nine Breaker's
+  mission camera (`CAM_UpdateViewScreenMatrix`) writes its matrices itself. In
+  those two, an x scale above the y scale means it's for the screen. Reflections
+  and shadows use equal ones.
+- Those two leave out models from the angle of a 4:3 view, `320 / distance` and
+  `224 / distance`, kept as ten floats from `s_sin_fovx`. Last Raven leaves out
+  what's outside 2047 pixels either side, which is already wide enough.
+- Their 2D goes out on PATH3 as it's drawn, some of it from code that writes the
+  GIF's registers itself. PATH2 only has shadows, which are projected already.
+- Last Raven's 2D goes in a display list (`*0x002B815C`, its end at `+8`) that's
+  sent on PATH2 later, so what drew a packet is known from its address.
+- The lock-on box is made of lines projected from the 3D, so it narrows with the
+  view and still shows where the lock works.
+- Some of the menus' panels wait just outside the 4:3 picture to slide in, and
+  the loading screen's light passes behind a mask that ends at its edge. Both are
+  cut off there.
+- Last Raven's menus have windows with a view of their own, each with its
+  `XYOFFSET` and `SCISSOR`, and a shade over the picture made of 12 sprites.
+
 ## Not lifted
 
 Five functions in each executable are refused, for the same reasons in all three:
