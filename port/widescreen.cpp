@@ -80,6 +80,7 @@ struct Span {
     Scope scope;
 };
 std::map<u32, Span> g_spans;        // by start
+u32 g_list_base = 0, g_list_end = 0;    // the list the last of them is in, and where it ended
 std::mutex g_lock;                  // for these and the HUD editor
 
 /* An x and y in a packet, or a u and v: in a word each, or both in one. */
@@ -349,6 +350,17 @@ u32 ListEnd() {
     return list ? Read(list + 8) & 0x1FFFFFFF : 0;
 }
 
+/* Forgets what drew the last picture that used this list, once a new one has started in it. The two lists take turns, and
+   what's drawn before the HUD can reach where the HUD was last time, so a turn made parts of the lock-on box jump (#14). */
+void StartList(u32 start) {
+    const u32 list = Read(g_game->list), base = Read(list) & 0x1FFFFFFF;
+    if (base == g_list_base && start >= g_list_end) return;
+    std::lock_guard<std::mutex> hold(g_lock);
+    g_spans.erase(g_spans.lower_bound(base), g_spans.lower_bound(base + Read(list + 4)));
+    g_list_base = base;
+    g_list_end = start;
+}
+
 // ------------------------------------------------------------ the games' functions
 
 ps2host::GuestFunction g_view_screen, g_update_view, g_begin_view, g_cull_planes, g_movie, g_point[2];
@@ -442,14 +454,14 @@ void Scoped(lifted::Context& c) {
         ps2host::hud::EditorInput();
     }
     const u32 start = g_game->list ? ListEnd() : 0;
+    if (start) StartList(start);
     g_scoped[kSlot].original(c);
     if (const u32 end = start ? ListEnd() : 0; end > start) {
         std::lock_guard<std::mutex> hold(g_lock);
-        // the list goes back to its start every other frame, so whatever was here before is over
-        auto old = g_spans.lower_bound(start);
-        if (old != g_spans.begin() && std::prev(old)->second.end > start) std::prev(old)->second.end = start;
-        while (old != g_spans.end() && old->first < end) old = g_spans.erase(old);
+        // what it called counts as its own
+        g_spans.erase(g_spans.lower_bound(start), g_spans.lower_bound(end));
         g_spans[start] = {end, g_scope};
+        g_list_end = end;
     }
     g_scope = outer;
 }
