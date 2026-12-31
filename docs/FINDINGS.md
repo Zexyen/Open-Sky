@@ -64,6 +64,12 @@ that goes through GS memory brings it back to 1x:
 The engine keeps the scaled picture through all of these. `boot_test.py` plays at 4x and
 checks that the scene, not just the HUD, was shown at 4x.
 
+Nexus's bloom adds the scene to itself in a strip of 16 triangles, with its texels at their corners. Above 1x that read
+from the triangle before, and left bright lines on the left of the picture until the engine made those pixels read
+themselves.
+
+The orange light on Nexus's ACs while they boost is the game's own. PCSX2 lights the same parts.
+
 ## Performance
 
 - All three wait for the vertical blank in `sceGsSyncV`'s two loops, which poll `INTC_STAT`. `SleepInBlankWaits`
