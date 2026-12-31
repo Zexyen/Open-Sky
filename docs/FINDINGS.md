@@ -125,6 +125,8 @@ bytes as without it.
 - Some of the menus' panels wait just outside the 4:3 picture to slide in, and
   the loading screen's light passes behind a mask that ends at its edge. Both are
   cut off there.
+- Nexus's area map (Select in a mission) sends a `SCISSOR` on PATH2 with no `FRAME` before it, so whether it's a
+  menu's can't be told from the last one that came that way.
 - Last Raven's menus have windows with a view of their own, each with its
   `XYOFFSET` and `SCISSOR`, and a shade over the picture made of 12 sprites.
 
