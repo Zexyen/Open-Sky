@@ -21,6 +21,11 @@ static const Widescreen kWidescreen = {
     },
 };
 
+static const Controls kControls = {
+    .input_update = 0x001190D0u, .view_angle = 0x0010E2B0u, .view_player = 0x002C9750u,
+    .yaw = 0x84, .view = 0x40, .ac_private = 0x2588, .gaze_lock = 0x106,
+};
+
 static void Overrides() {
     // the host already provides these kernel services, and the patches would replace them
     Skip(0x00251D70u, "_InitAlarm kernel patch");
@@ -29,6 +34,8 @@ static void Overrides() {
                       open_sky_acnx::kGuestFunctions, open_sky_acnx::kGuestFunctionCount);
     SleepInMovies(0x00237020u, open_sky_acnx::kGuestFunctions, open_sky_acnx::kGuestFunctionCount);
     RunSoundModules();
+    RegisterControls(kControls, open_sky_acnx::kGuestFunctions, open_sky_acnx::kGuestFunctionCount, open_sky_acnx_Overlays,
+                     open_sky_acnx_OverlayCount);
     RegisterWidescreen(kWidescreen, open_sky_acnx::kGuestFunctions, open_sky_acnx::kGuestFunctionCount);
 }
 

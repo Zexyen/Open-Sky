@@ -39,7 +39,8 @@ file(CONFIGURE OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/launcher_assets.h CONTENT "${a
 set_source_files_properties(port/launcher.cpp port/affogato_ui.cpp PROPERTIES INCLUDE_DIRECTORIES ${CMAKE_CURRENT_BINARY_DIR})
 
 set(sources port/open_sky_main.cpp port/common.cpp port/launcher.cpp port/settings_panel.cpp
-    port/affogato_ui.cpp port/widescreen.cpp)
+    port/affogato_ui.cpp port/widescreen.cpp
+    port/controls.cpp)
 set(definitions "")
 foreach(game ${OPEN_SKY_GAMES})
     file(GLOB generated CONFIGURE_DEPENDS "${OPEN_SKY_GENERATED_DIR}/${game}/*.cpp")

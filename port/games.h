@@ -90,6 +90,20 @@ struct Widescreen {
 };
 void RegisterWidescreen(const Widescreen& game, const ps2host::FunctionEntry* functions, std::size_t count);
 
+/* Where mouse and keyboard go into a game's code. */
+struct Controls {
+    u32 input_update;           // AcUidev_Update
+    u32 view_angle;             // __ExecViewAng
+    const char* view_overlay;   // that __ExecViewAng is in, null when it's in the executable
+    u32 view_player;            // the number of the player whose view it is, or else
+    u32 player_ac;              // the player's AC, where it has a fixed place
+    u32 yaw, view;              // in an AC: its heading, and the view's state
+    u32 ac_private, gaze_lock;  // in an AC its private state, and in that whether the game holds the view
+};
+void RegisterControls(const Controls& game, const ps2host::FunctionEntry* functions, std::size_t count,
+                      const ps2host::OverlayEntry* overlays, std::size_t overlay_count);
+int MouseSensitivity();         // in percent
+
 /* Sound: the driver modules on the disc, in the engine's IOP interpreter. */
 void RunSoundModules();
 
