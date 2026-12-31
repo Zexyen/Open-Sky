@@ -32,6 +32,7 @@ static void Overrides() {
     SleepInBlankWaits({{0x00113330u, 0x00113370u}, {0x001133C0u, 0x00113410u}},
                       open_sky_aclr::kGuestFunctions, open_sky_aclr::kGuestFunctionCount);
     SleepInMovies(0x00149650u, open_sky_aclr::kGuestFunctions, open_sky_aclr::kGuestFunctionCount);
+    RegisterMotionBlur(0x0018BDD0u, open_sky_aclr::kGuestFunctions, open_sky_aclr::kGuestFunctionCount);
     RunSoundModules();
     RegisterControls(kControls, open_sky_aclr::kGuestFunctions, open_sky_aclr::kGuestFunctionCount, open_sky_aclr_Overlays,
                      open_sky_aclr_OverlayCount);

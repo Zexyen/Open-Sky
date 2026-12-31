@@ -68,6 +68,13 @@ Nexus's bloom adds the scene to itself in a strip of 16 triangles, with its texe
 from the triangle before, and left bright lines on the left of the picture until the engine made those pixels read
 themselves.
 
+The motion blur adds 31% of the last picture back, zoomed by about 1%. In Nexus and Nine Breaker the copy to FBP `0`
+takes 223 rows of texels over 224, which on the GS is the picture a whole row down, and the blur counts on that. Above 1x
+the copy was half a row off, so everything had a second picture above it, sharper the higher the resolution. The engine
+now moves it by the same whole row at any resolution. Last Raven's blur is the same, without the row.
+It's `__DrawPresetBlur` in Nexus (`0x0015B730`) and Nine Breaker (`0x001AB5E0`), and `0x0018BDD0` in Last Raven.
+`DF_EFF_DrawBlur` is the bloom.
+
 The orange light on Nexus's ACs while they boost is the game's own. PCSX2 lights the same parts.
 
 ## Performance

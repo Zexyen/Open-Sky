@@ -63,6 +63,9 @@ void SleepInBlankWaits(const BlankWait (&waits)[2], const ps2host::FunctionEntry
 /* The same for the movie player's threads, which hand over to each other with mpg_SwitchThread while they wait. */
 void SleepInMovies(u32 switch_thread, const ps2host::FunctionEntry* functions, std::size_t count);
 
+/* Lets the motion_blur setting leave out the function that adds the last picture back. */
+void RegisterMotionBlur(u32 draw_blur, const ps2host::FunctionEntry* functions, std::size_t count);
+
 /* How a function's 2D goes into a picture that isn't 4:3. */
 enum class Draw {
     kPage,      // kept 4:3 in the middle, like everything without a scope
