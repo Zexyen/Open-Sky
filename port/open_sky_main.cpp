@@ -1,6 +1,7 @@
 // One executable for Nexus, Nine Breaker and Last Raven: the disc it's given decides which one runs, and without one
 // the launcher asks.
 
+#include <algorithm>
 #include <cstdio>
 #include <cstdlib>
 #include <filesystem>
@@ -113,8 +114,11 @@ int main(int argc, char** argv) {
         args.push_back("--launcher");
     }
     if (play)
-        args.insert(args.end(), {"--memcard", (data / "memcard").string(), "--window", "--gpu", "--audio",
-                                 "--timeout", "315360000"});
+        args.insert(args.end(), {"--memcard", (data / "memcard").string(), "--window", "--audio", "--timeout", "315360000"});
+    // The engine can draw without a graphics card, but far too slowly to play. --gpu-shadow still compares the two.
+    if (std::none_of(args.begin(), args.end(), [](const std::string& arg) { return arg.rfind("--gpu", 0) == 0; }))
+        args.push_back("--gpu");
+    ps2host::SetGpuRequired(true);
     std::vector<char*> pointers;
     for (std::string& arg : args) pointers.push_back(arg.data());
     pointers.push_back(nullptr);

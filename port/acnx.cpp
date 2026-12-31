@@ -30,6 +30,9 @@ static void Overrides() {
     // the host already provides these kernel services, and the patches would replace them
     Skip(0x00251D70u, "_InitAlarm kernel patch");
     Skip(0x00250EE8u, "kernel 0x80075000 patch");
+    SleepInBlankWaits({{0x00248D70u, 0x00248DB0u}, {0x00248E00u, 0x00248E50u}},
+                      open_sky_acnx::kGuestFunctions, open_sky_acnx::kGuestFunctionCount);
+    SleepInMovies(0x00237020u, open_sky_acnx::kGuestFunctions, open_sky_acnx::kGuestFunctionCount);
     RunSoundModules();
     RegisterControls(kControls, open_sky_acnx::kGuestFunctions, open_sky_acnx::kGuestFunctionCount, open_sky_acnx_Overlays,
                      open_sky_acnx_OverlayCount);

@@ -64,12 +64,27 @@ that goes through GS memory brings it back to 1x:
 The engine keeps the scaled picture through all of these. `boot_test.py` plays at 4x and
 checks that the scene, not just the HUD, was shown at 4x.
 
+## Performance
+
+- All three wait for the vertical blank in `sceGsSyncV`'s two loops, which poll `INTC_STAT`. `SleepInBlankWaits`
+  lets the game's thread sleep there, as it kept a whole core busy otherwise.
+- Last Raven sends the same 256x256 font to `0x3A60` before nearly every line of text, about 260 times a picture in
+  the menus, and draws each letter with a `REGION_CLAMP` of its own. The buffer is 320 wide, which is two and a half
+  pages of a 4-bit texture. Its 3D preview is drawn in the same memory every picture.
+- It also clears GS memory a 64x32 page at a time when it starts, so the engine has over 500 images to keep track of.
+- `FSSDIVAG.IRX` waits 43 microseconds by reading the clock in a loop. Under `--virtual-time` the clock stands still
+  there, so it runs until its slice is used up.
+
 ## Movies
 
 The players read their `.PSS` files with `sceCdStRead` (N-command 9), not
 `sceCdRead`. The audio is 48 kHz PCM on core 1, started partway into its buffer
 (`sceSdBlockTrans` mode `0x13`). Nexus's movies carry a second, surround track.
 Cross skips a movie in Nexus and Nine Breaker, and Start in Last Raven.
+
+They're decoded on the CPU, as graphics cards have mostly dropped MPEG-2 (Vulkan never had it). The parts a graphics card
+could still do, the IDCT and the colours, are about 1% of a core. The player's threads hand over to each other with
+`mpg_SwitchThread` while they wait, and `SleepInMovies` lets them sleep once none of them has anything to do.
 
 ## Picture shape
 

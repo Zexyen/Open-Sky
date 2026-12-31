@@ -466,9 +466,7 @@ void RegisterWidescreen(const Widescreen& game, const ps2host::FunctionEntry* fu
     g_game = &game;
     const auto hook = [&](u32 address, ps2host::GuestFunction function, ps2host::GuestFunction* original) {
         if (!address) return;
-        *original = std::lower_bound(functions, functions + count, address, [](const ps2host::FunctionEntry& entry, u32 at) {
-                        return entry.address < at;
-                    })->function;
+        *original = Original(functions, count, address);
         if (function) ps2host::Override(address, function, "widescreen");
     };
     hook(game.view_screen, ViewScreen, &g_view_screen);
