@@ -1,7 +1,7 @@
 {
   "name": "Armored Core: Nexus (SLUS-20986, SLUS-21079)",
   "title": "Armored Core: Nexus",
-  "version": "0.2",
+  "version": "0.3",
   "iso": "../../Armored Core - Nexus (USA) (Disc 1) (Evolution).iso",
   "executable": "SLUS_209.86",
   "executable_sha256": "94293e3104f77f48e876a51ec297bfa6c8bb21b5418d56c1c9d17c212162e4b3",

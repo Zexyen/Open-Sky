@@ -1,7 +1,7 @@
 {
   "name": "Armored Core: Last Raven (SLUS-21338)",
   "title": "Armored Core: Last Raven",
-  "version": "0.2",
+  "version": "0.3",
   "iso": "../../Armored Core - Last Raven (USA).iso",
   "executable": "SLUS_213.38",
   "executable_sha256": "a2094bee85cbdf069d1c5afee39013e3dfd8633ef19972cbf1456e284c682dea",
