@@ -3,7 +3,8 @@
 the mission was shown at that resolution.
 Also checks that the launcher finds the discs, and that the launcher and the settings panel can be drawn.
 
-It does it at 4:3 and at 16:9, where the middle of the picture has to be the 4:3 one.
+It does it at 4:3 and at 16:9, where the middle of the picture has to be the 4:3 one, and once more with a left click in
+place of every press of Cross.
 
     python3 scripts/boot_test.py [acnx acnb aclr]
 
@@ -107,12 +108,14 @@ def keeps_its_shape(game: str) -> bool:
     return 0 < squeezed < stretched / 2
 
 
-def start(game: str, card: str, aspect: str):
-    out = folder(game, aspect)
+def start(game: str, card: str, aspect: str, mouse: bool = False):
+    out = BUILD / "boot_test" / f"{game}-mouse" if mouse else folder(game, aspect)
     out.mkdir(parents=True, exist_ok=True)
     for old in out.glob("frame_*.bmp"):
         old.unlink()
     presses = (ROOT / "games" / game / "port" / "runs" / "ac_test.args").read_text(encoding="utf-8").split()
+    if mouse:
+        presses = clicked(presses)
     log = open(out / "log.txt", "w+", encoding="utf-8", errors="replace")
     # An empty memory card every time, as a save would change what the title menu offers. The capture goes beside it.
     return log, subprocess.Popen(
@@ -123,6 +126,20 @@ def start(game: str, card: str, aspect: str):
          "--discover", str(ROOT / "games" / game / "build" / "discovered.txt"), *presses],
         stdout=log, stderr=subprocess.STDOUT,
         env={**os.environ, "PS2HOST_CAPTURE_FRAME": str(IN_MISSION[game])})
+
+
+def clicked(presses: list[str]) -> list[str]:
+    """The same presses, with left clicks for Cross."""
+    out = []
+    for option, value in zip(presses[::2], presses[1::2]):
+        if option == "--press" and value.startswith("cross@"):
+            first, last = map(int, value.split("@")[1].split("-"))
+            for frame in range(first, last):
+                out += ["--mouse", f"{frame}:0.5,0.5,L"]
+            out += ["--mouse", f"{last}:0.5,0.5"]
+        else:
+            out += [option, value]
+    return out
 
 
 def launcher_problems(games: list[str]) -> list[str]:
@@ -160,6 +177,13 @@ def main() -> int:
             if aspect != "4:3" and not keeps_its_shape(game):
                 wrong.append("the middle isn't the 4:3 picture")
             print(f"{game} {aspect}: {'; '.join(wrong) or 'ok'}")
+            failed += bool(wrong)
+        runs = {game: start(game, card, "4:3", mouse=True) for game in games}
+        for game, (log, process) in runs.items():
+            process.wait()
+            log.seek(0)
+            wrong = problems(log.read(), LOAD_OVERLAY[game])
+            print(f"{game} mouse: {'; '.join(wrong) or 'ok'}")
             failed += bool(wrong)
     return failed
 

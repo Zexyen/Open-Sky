@@ -19,11 +19,18 @@ static const Widescreen kWidescreen = {
     },
 };
 
+static const Controls kControls = {
+    .input_update = 0x00168030u, .view_angle = 0x01C3F720u, .view_overlay = "aclr_sortie", .player_ac = 0x01D052B0u,
+    .yaw = 0x24, .view = 0x1FE0, .ac_private = 0x2600, .gaze_lock = 0xB6,
+};
+
 static void Overrides() {
     // the host already provides these kernel services, and the patches would replace them
     Skip(0x0011C330u, "_InitAlarm kernel patch");
     Skip(0x0011B4A8u, "kernel 0x80075000 patch");
     RunSoundModules();
+    RegisterControls(kControls, open_sky_aclr::kGuestFunctions, open_sky_aclr::kGuestFunctionCount, open_sky_aclr_Overlays,
+                     open_sky_aclr_OverlayCount);
     RegisterWidescreen(kWidescreen, open_sky_aclr::kGuestFunctions, open_sky_aclr::kGuestFunctionCount);
 }
 

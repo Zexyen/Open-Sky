@@ -56,6 +56,12 @@ To skip the launcher: ./open-sky --disc "your disc image.iso"
   F1                          FPS counter
   F11                         fullscreen
 
+In a mission the mouse turns the AC and its view. The left button fires, the
+right one uses the left arm and the wheel changes weapon. WASD moves, Space
+boosts and jumps, Left Shift is overboost, F the extension, G the inside weapon,
+R centres the view and Esc pauses. In the menus the left button and Space
+confirm, the right button and Esc go back, and the wheel and WASD move.
+
 Your settings and the memory card, which all the games share, are in
 ~/.local/share/open-sky.
 

@@ -101,6 +101,23 @@ bytes as without it.
 - Last Raven's menus have windows with a view of their own, each with its
   `XYOFFSET` and `SCISSOR`, and a shade over the picture made of 12 sprites.
 
+## Mouse and keyboard
+
+`port/controls.cpp` does it for all three, with each game's addresses in `port/<game>.cpp`. Nine Breaker's debug
+information names everything here, and Nexus and Last Raven have the same code at other offsets.
+
+| | Nexus | Nine Breaker | Last Raven |
+|---|---|---|---|
+| `AcUidev_Update` | `0x001190D0` | `0x00164F00` | `0x00168030` |
+| `__ExecViewAng` | `0x0010E2B0` | `0x0015A020` | `0x01C3F720`, mission overlay |
+| AC's heading | `+0x84` | `+0x84` | `+0x24` |
+| AC's view angle | `+0x50` | `+0x50` | `+0x1FF0` |
+
+- `AcUidev_Update` leaves each AC's held and pressed buttons and its sticks, before anything reads them. Its key
+  config table says which button is which action, and whether the layout moves with a stick (Type A, the default).
+- The mouse is added to the heading and the view angle after `__ExecViewAng`, so it isn't held to the AC's turn speed.
+- Circle goes back in the menus of all three.
+
 ## Not lifted
 
 Five functions in each executable are refused, for the same reasons in all three:
