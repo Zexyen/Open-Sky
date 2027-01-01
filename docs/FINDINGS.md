@@ -145,6 +145,10 @@ information names everything here, and Nexus and Last Raven have the same code a
 - `AcUidev_Update` leaves each AC's held and pressed buttons and its sticks, before anything reads them. Its key
   config table says which button is which action, and whether the layout moves with a stick (Type A, the default).
 - The mouse is added to the heading and the view angle after `__ExecViewAng`, so it isn't held to the AC's turn speed.
+- The game centers the view on a press of action 12 in the analog layout, and on actions 10 and 11 together in the
+  others. It then holds the view (a count at `+4` in the view's state) until the look stick is pushed in the analog
+  layout, and ignores centering while it does. So `R` and the middle button center the view themselves, and a mouse move
+  up or down ends the hold.
 - Circle goes back in the menus of all three.
 
 ## Button prompts

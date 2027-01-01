@@ -4,7 +4,8 @@ the mission was shown at that resolution.
 Also checks that the launcher finds the discs, and that the launcher and the settings panel can be drawn.
 
 It does it at 4:3 and at 16:9, where the middle of the picture has to be the 4:3 one, and once more with a left click in
-place of every press of Cross, which also has to change the menus' button prompts to the keyboard's.
+place of every press of Cross, which also has to change the menus' button prompts to the keyboard's. In its mission it looks up and presses R, twice, which has to end
+in the same view as without.
 
     python3 scripts/boot_test.py [acnx acnb aclr]
 
@@ -29,6 +30,7 @@ MENU, MISSION = 1, 0
 IN_MISSION = {"acnx": 6350, "acnb": 5750, "aclr": 6000}     # a frame with the floor in view
 IN_MENU = {"acnx": 5520, "acnb": 4740, "aclr": 5250}      # a frame with START at the top right
 SCALE = 4
+CENTERED = 3    # how far two frames of the same view can be apart, out of 255
 
 
 def problems(log: str, function: str) -> list[str]:
@@ -124,6 +126,22 @@ def prompts_changed(game: str) -> bool:
     return change(0.78, 0.83) > 5 and change(0.02, 0.3) < 1
 
 
+def look_and_center(game: str) -> list[str]:
+    """The mouse looking up and R centering the view, twice, before the frame centered() looks at."""
+    at = IN_MISSION[game]
+    return ["--mouse", f"{at - 120}:0.5,0.3", "--key", f"R@{at - 100}-{at - 94}",
+            "--mouse", f"{at - 80}:0.5,0.1", "--key", f"R@{at - 60}-{at - 54}"]
+
+
+def centered(game: str) -> bool:
+    """Whether R centered the view both times: the mouse run's mission looks as it does when the view never moved."""
+    name = f"frame_{-(-IN_MISSION[game] // 30) * 30:06d}.bmp"     # a frame is saved every 30
+    paths = [folder(game, "4:3") / name, BUILD / "boot_test" / f"{game}-mouse" / name]
+    if not all(path.is_file() for path in paths):
+        return False
+    return difference(*map(picture, paths), 1.0) < CENTERED
+
+
 def start(game: str, card: str, aspect: str, mouse: bool = False):
     out = BUILD / "boot_test" / f"{game}-mouse" if mouse else folder(game, aspect)
     out.mkdir(parents=True, exist_ok=True)
@@ -131,7 +149,7 @@ def start(game: str, card: str, aspect: str, mouse: bool = False):
         old.unlink()
     presses = (ROOT / "games" / game / "port" / "runs" / "ac_test.args").read_text(encoding="utf-8").split()
     if mouse:
-        presses = clicked(presses)
+        presses = clicked(presses) + look_and_center(game)
     log = open(out / "log.txt", "w+", encoding="utf-8", errors="replace")
     # An empty memory card every time, as a save would change what the title menu offers. The capture goes beside it.
     return log, subprocess.Popen(
@@ -201,6 +219,8 @@ def main() -> int:
             wrong = problems(log.read(), LOAD_OVERLAY[game])
             if not prompts_changed(game):
                 wrong.append("the prompts aren't the keyboard's")
+            if not centered(game):
+                wrong.append("R didn't center the view")
             print(f"{game} mouse: {'; '.join(wrong) or 'ok'}")
             failed += bool(wrong)
     return failed

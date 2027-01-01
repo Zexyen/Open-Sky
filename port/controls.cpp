@@ -28,13 +28,12 @@ constexpr u64 kMissionGone = 8;
 
 // The game's actions, by their place in its key config table.
 enum Action { kForward = 0, kBack = 1, kTurnLeft = 2, kTurnRight = 3, kChangeWeapon = 4, kBoost = 5, kFireWeapon = 6,
-              kLeftArm = 7, kStrafeLeft = 8, kStrafeRight = 9, kLookReset = 12, kOverboost = 13, kExtension = 14,
+              kLeftArm = 7, kStrafeLeft = 8, kStrafeRight = 9, kOverboost = 13, kExtension = 14,
               kInsideWeapon = 15 };
 
 const std::pair<int, Action> kMissionKeys[] = {
     {'W', kForward},  {'S', kBack},      {'A', kStrafeLeft}, {'D', kStrafeRight}, {VK_SPACE, kBoost},
-    {VK_LSHIFT, kOverboost}, {'F', kExtension}, {'R', kLookReset},
-    {'G', kInsideWeapon},
+    {VK_LSHIFT, kOverboost}, {'F', kExtension}, {'G', kInsideWeapon},
 };
 
 const Controls* g_game = nullptr;
@@ -44,6 +43,7 @@ u64 g_mission_frame = 0;        // when the player's AC last read its input
 bool g_in_mission = false, g_captured = false;
 u32 g_ac = 0;
 float g_dx = 0.0f, g_dy = 0.0f; // the mouse's moves not yet turned into a view
+bool g_center = false, g_center_held = false;    // R or the middle button: just pressed, and still down
 u16 g_injected = 0;
 u16 g_stale = 0;                // menu buttons still held from the mission, which mustn't act on the pause menu
 
@@ -134,7 +134,10 @@ void Input(lifted::Context& c) {
     const u32 buttons = mouse.held | mouse.pressed;
     if (buttons & 1) press(kFireWeapon);
     if (buttons & 4) press(kLeftArm);
-    if (buttons & 2) press(kLookReset);
+    // not a press of the game's own button, as the layouts that aren't analog don't have one
+    const bool center = Key('R') || (buttons & 2);
+    g_center |= center && !g_center_held;
+    g_center_held = center;
     g_wheel.Turn(mouse.wheel);
     if (g_wheel.Take()) press(kChangeWeapon);
 
@@ -151,18 +154,22 @@ void Input(lifted::Context& c) {
 void View(lifted::Context& c) {
     const u32 ac = u32(c.r[4]);
     g_view(c);
-    if (ac != g_ac || (g_dx == 0.0f && g_dy == 0.0f)) return;
+    if (ac != g_ac || (!g_center && g_dx == 0.0f && g_dy == 0.0f)) return;
+    const bool center = std::exchange(g_center, false);
     const float dx = std::exchange(g_dx, 0.0f), dy = std::exchange(g_dy, 0.0f);
     // not while the game holds the view itself
     if (s8(Read(Read(ac + g_game->ac_private, 4) + g_game->gaze_lock, 1)) != -1) return;
 
     const float radians = kRadiansPerPixel * float(MouseSensitivity()) / 100.0f;
     const float up = ps2host::SettingOn("invert_mouse_y", false) ? dy : -dy;
-    const u32 yaw = ac + g_game->yaw, pitch = ac + g_game->view + 0x10, pitch_speed = ac + g_game->view + 0x20;
+    const u32 yaw = ac + g_game->yaw, pitch = ac + g_game->view + 0x10, pitch_speed = ac + g_game->view + 0x20,
+              hold = ac + g_game->view + 4;
     WriteFloat(yaw, std::remainder(ReadFloat(yaw) + dx * radians, 6.2831853f));
-    if (up != 0.0f) {
-        WriteFloat(pitch, std::clamp(ReadFloat(pitch) + up * radians, -kPitchLimit, kPitchLimit));
+    if (center || up != 0.0f) {
+        WriteFloat(pitch, std::clamp((center ? 0.0f : ReadFloat(pitch)) + up * radians, -kPitchLimit, kPitchLimit));
         WriteFloat(pitch_speed, 0.0f);      // or the game's own look speed carries on
+        // the game's own centering holds the view until the stick is pushed, and wouldn't work again after the mouse
+        Write(hold, 0, 4);
     }
 }
 
@@ -175,6 +182,7 @@ u16 Menus() {
     if (g_in_mission) g_stale = 0xFFFF;
     g_in_mission = false;
     g_injected = 0;
+    g_center = false;
     g_dx = g_dy = 0.0f;
     Capture(false);
     if (ps2host::PcMenuOpen()) return 0;
